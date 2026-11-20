@@ -32,6 +32,7 @@ export const handleFetch: HandleFetch = async ({ event, request, fetch }) => {
 };
 
 export const handle: Handle = async ({ event, resolve }) => {
+	if (event.url.pathname === '/api/health') return resolve(event);
 	let accessToken = event.cookies.get('access_token');
 	const refreshToken = event.cookies.get('refresh_token');
 	const isAuthRoute =
