@@ -1,7 +1,8 @@
 import type { PageServerLoad } from './$types';
 import { getAdminContent } from '$lib/server/academyClient';
 
-export const load: PageServerLoad = async ({ locals }) => {
+export const load: PageServerLoad = async ({ locals, parent }) => {
+	await parent();
 	const accessToken = locals.accessToken || locals.user?.accessToken || '';
 
 	const res = await getAdminContent({}, accessToken);

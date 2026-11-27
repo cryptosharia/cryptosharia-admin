@@ -2,7 +2,8 @@ import type { PageServerLoad } from './$types';
 import { getAdminContentById } from '$lib/server/academyClient';
 import { error } from '@sveltejs/kit';
 
-export const load: PageServerLoad = async ({ params, locals }) => {
+export const load: PageServerLoad = async ({ params, locals, parent }) => {
+	await parent();
 	const accessToken = locals.accessToken || locals.user?.accessToken || '';
 	const res = await getAdminContentById(params.id, accessToken);
 

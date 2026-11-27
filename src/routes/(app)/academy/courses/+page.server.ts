@@ -2,7 +2,8 @@ import type { PageServerLoad } from './$types';
 import { getAdminContent, getAdminScopes } from '$lib/server/academyClient';
 import { canReviewAcademy, canPublishAcademy, canManageAcademy } from '$lib/permissions';
 
-export const load: PageServerLoad = async ({ locals, url }) => {
+export const load: PageServerLoad = async ({ locals, url, parent }) => {
+	await parent();
 	const accessToken = locals.accessToken || locals.user?.accessToken || '';
 	const userRole = locals.user?.role;
 	const subjectId = url.searchParams.get('subjectId') || undefined;

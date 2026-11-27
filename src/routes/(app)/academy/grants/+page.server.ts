@@ -1,7 +1,8 @@
 import type { PageServerLoad } from './$types';
 import { getAdminGrants, getAdminScopes } from '$lib/server/academyClient';
 
-export const load: PageServerLoad = async ({ locals, url }) => {
+export const load: PageServerLoad = async ({ locals, url, parent }) => {
+	await parent();
 	const accessToken = locals.accessToken || locals.user?.accessToken || '';
 	const userId = url.searchParams.get('userId') || undefined;
 	const scopeId = url.searchParams.get('scopeId') || undefined;

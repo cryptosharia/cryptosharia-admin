@@ -2,7 +2,8 @@ import type { PageServerLoad } from './$types';
 import { getAdminStats } from '$lib/server/academyClient';
 import type { AdminStatsDto } from '$lib/academyDtos';
 
-export const load: PageServerLoad = async ({ locals }) => {
+export const load: PageServerLoad = async ({ locals, parent }) => {
+	await parent();
 	const accessToken = locals.accessToken || locals.user?.accessToken || '';
 	const res = await getAdminStats(accessToken);
 
