@@ -1,0 +1,35 @@
+{
+  "project": "CryptoSharia Unified Admin Production Recovery",
+  "date": "2026-11-27T21:36:00+07:00",
+  "repositories": {
+    "cryptosharia-admin": {
+      "initial_dev": "d4891c1037dbb9342e6e3ddf4b658c39ab4e3930",
+      "initial_main": "34ff2972ec6018b6cba55b69c0b7eea5614dc098",
+      "initial_vps_staging": "038936df130f1a16aa945137e715aa9a7cd438d4",
+      "release_branch": "fix/unified-admin-production-recovery",
+      "release_commit": "5c414e2"
+    }
+  },
+  "production": {
+    "domain": "https://admin.cryptosharia.id",
+    "vps_host": "177.202.249.19",
+    "compose_project": "cryptosharia-production-candidate",
+    "previous_image": "cryptosharia-admin:staging-038936d",
+    "deployed_image": "cryptosharia-admin:prod-5c414e2",
+    "rollback_backup": "/home/deploy/apps/cryptosharia-production-candidate/compose.yml.bak-20261127"
+  },
+  "statuses": [
+    "ROOT_CAUSE_CONFIRMED",
+    "RELEASE_CANDIDATE_READY",
+    "ENGINEERING_TESTED_PASS",
+    "PRODUCTION_DEPLOYED",
+    "PRODUCTION_PARTIALLY_VERIFIED",
+    "MEMBER_UAT_READY",
+    "STAKEHOLDER_UAT_PENDING"
+  ],
+  "notes": [
+    "Unauthenticated production checks passed (/api/health 200, /login 200 with updated bundle, protected routes 303 to /login, /api/academy/admin/stats 401).",
+    "Authenticated browser verification on admin.cryptosharia.id requires owner/admin session login (OTP/password not stored in repo).",
+    "Faiq member-premium UAT awaits stakeholder account confirmation and execution."
+  ]
+}
