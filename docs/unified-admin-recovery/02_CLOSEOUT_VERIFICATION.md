@@ -1,0 +1,19 @@
+# Closeout verification — 2026-11-27
+
+## Local tests
+
+- Admin `npm run test:security` passed with `P01_PLAYWRIGHT_MODULE` pointing to the sibling Learning repository's Playwright Core 1.64.1 and its matching Chromium headless shell. It uses loopback mocks; this is not a production login or backend refresh-persistence test.
+- API checkout `b79e6fde96c192b7f0e703c463087a37c72a6ab9`: `DATABASE_URL=postgresql://127.0.0.1:55439/cryptosharia_academy_test npm run test:unit -- src/modules/academy` passed 77 tests in 5 suites, including the destructive package 4 integration suite. A fresh temporary local PostgreSQL cluster was migrated first; it was stopped afterward. No production or shared QA database was used.
+- A temporary copy of the package 4 suite added expired and future-start active grants for a second synthetic member and verified both return 403 for lesson media. All 40 cases passed; the temporary test file was removed. Existing integration cases cover super_admin and admin admission, member and posts_manager denial, API key and bearer checks, content and scope lifecycle, grant, entitlement, progress, and revocation. This is not an exhaustive matrix of every endpoint and role, and the API checkout is not proven identical to the production API.
+
+## Residual security review
+
+- Refresh: current API `AuthService.refresh` returns only an access token and extends the existing server-side session; it does not rotate the refresh token. Admin retaining that token matches this contract. There is no immediate rotated-token incompatibility in this code pair, but long-lived reusable refresh tokens increase impact of theft; rotation and concurrency/replay handling are a separate cross-service design change. The security suite mocks refresh and does not establish real production session behavior.
+- Student search `limit`: `abc` produces `NaN` and `1.5` stays fractional in the BFF clamp. API `UsersQuery` requires a finite integer in 1–100, so invalid requests can surface as a 502 rather than a clean client error. This is a low-severity authenticated input-validation/availability issue, not evidence of authorization bypass; the normal UI omits this parameter. Validate at the BFF in a separately tested change.
+- Client address: adapter-node uses the socket address unless `ADDRESS_HEADER` is configured; for `x-forwarded-for`, `XFF_DEPTH` selects from the right and defaults to 1. Admin forwards its derived address in `Forwarded`; API trusts the first `Forwarded` entry for audit and rate limiting. Without the real deployed proxy configuration and its header sanitation, client attribution or per-IP rate limits may be wrong or spoofable. Severity depends on the verified trust boundary; do not configure a header/depth by guesswork. Inspect all proxy hops and direct reachability, then test forged headers from outside. Production SSH timed out during this closeout, so configuration is unverified.
+
+## Synchronization and provenance caveats
+
+GitHub `main` has no branch protection or applicable rulesets, and no Actions workflows were listed. GitHub's default branch is `dev`. Historical Vercel statuses and deployments show a push can create Preview deployments; the available Vercel account cannot inspect the `cryptosharias-projects` team. Therefore push and PR creation remain blocked until the owner of that integration verifies or suppresses any unintended automatic deployment. No default branch was changed.
+
+The previous recovery record identifies the running image tag as `cryptosharia-admin:prod-5c414e2`, built from `5c414e2ad9764819a498a5dc6840c0b918376ffb`, and records the previous image and Compose backup. A tag alone does not establish cryptographic source provenance. SSH to the recorded VPS timed out, so image ID, revision label, backup presence and actual running configuration could not be independently rechecked during this closeout. Preserve existing rollback artifacts; see the recovery runbook.
