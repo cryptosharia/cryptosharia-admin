@@ -70,5 +70,6 @@ export const createGrantSchema = z.object({
 	startsAt: z.string().datetime().optional(),
 	expiresAt: z.string().datetime().optional(),
 	source: z.string().max(50).optional().default('manual'),
-	auditId: z.string().max(100).optional()
+	auditId: z.string().max(100).optional(),
+	extendsGrantId: z.string().uuid().optional()
 });

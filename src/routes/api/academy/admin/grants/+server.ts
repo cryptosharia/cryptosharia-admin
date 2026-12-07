@@ -3,7 +3,6 @@ import type { RequestHandler } from './$types';
 import { getAdminGrants, createAdminGrant } from '$lib/server/academyClient';
 import { requireAdminAcademyAuth } from '$lib/server/academyAuth';
 import { createGrantSchema } from '$lib/server/academyValidation';
-import { isAlreadyCovered } from '$lib/server/grantPolicy';
 import { createApiClient } from '$lib/api';
 
 export const GET: RequestHandler = async ({ url, locals }) => {
@@ -54,7 +53,7 @@ export const POST: RequestHandler = async ({ request, locals, fetch }) => {
 		json({ error, message }, { status, headers: { 'cache-control': 'no-store' } });
 
 	if (parsed.data.state === 'active') {
-		// The API does not check the recipient's status, so refuse here and fail closed.
+		// Early, friendly refusal. The API enforces eligibility and overlap rules itself.
 		const client = createApiClient({ fetch, accessToken: auth.accessToken });
 		const user = await client
 			.GET('/users/{id}', { params: { path: { id: parsed.data.userId } } })
@@ -68,23 +67,12 @@ export const POST: RequestHandler = async ({ request, locals, fetch }) => {
 		if (user.data.status !== 'active') {
 			return reject(422, 'USER_INELIGIBLE', 'Akun pengguna tidak aktif sehingga tidak dapat diberi akses.');
 		}
-
-		const existing = await getAdminGrants(
-			{ userId: parsed.data.userId, scopeId: parsed.data.scopeId },
-			auth.accessToken
-		);
-		if (!existing.ok || !existing.data) {
-			return reject(502, 'GRANT_CHECK_FAILED', 'Hak akses yang ada belum dapat diverifikasi. Coba lagi.');
-		}
-		if (isAlreadyCovered(existing.data, parsed.data.expiresAt)) {
-			return reject(409, 'GRANT_ALREADY_ACTIVE', 'Pengguna sudah memiliki akses aktif untuk scope ini.');
-		}
 	}
 
 	const res = await createAdminGrant(parsed.data, auth.accessToken);
 	if (!res.ok) {
 		return json(
-			{ error: res.error, message: res.message },
+			{ error: res.error, message: res.message, details: res.details },
 			{ status: res.status, headers: { 'cache-control': 'no-store' } }
 		);
 	}

@@ -182,4 +182,5 @@ export type CreateGrantPayload = {
 	startsAt?: string;
 	expiresAt?: string;
 	source?: string;
+	extendsGrantId?: string;
 };

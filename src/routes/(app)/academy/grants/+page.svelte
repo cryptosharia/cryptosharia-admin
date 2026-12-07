@@ -68,6 +68,19 @@
 	let customExpiresAt = $state('');
 	let isSubmittingCreate = $state(false);
 	let createError = $state<string | null>(null);
+	// Scopes the API refused because access already exists, offered as an extension.
+	let pendingExtension = $state<{
+		userId: string;
+		expiresAt: string;
+		items: { scopeId: string; grantId: string; currentExpiresAt: string }[];
+	} | null>(null);
+
+	// A changed selection invalidates what the confirmation would extend.
+	$effect(() => {
+		void [selectedStudent?.id, manualUserId, isManualUserMode, grantAccessMode];
+		void [selectedScopeIds.join(), durationPreset, customExpiresAt];
+		pendingExtension = null;
+	});
 
 	// Revoke Modal state
 	let isRevokeModalOpen = $state(false);
@@ -162,6 +175,7 @@
 		durationPreset = '90';
 		customExpiresAt = '';
 		createError = null;
+		pendingExtension = null;
 		isCreateModalOpen = true;
 	}
 
@@ -189,6 +203,7 @@
 
 	async function handleCreateGrant() {
 		createError = null;
+		pendingExtension = null;
 		const userId = isManualUserMode ? manualUserId.trim() : selectedStudent?.id;
 
 		if (!userId) {
@@ -211,43 +226,93 @@
 			return;
 		}
 
-		const expiresAt = calculateExpirationDate();
+		await submitGrants(
+			userId,
+			calculateExpirationDate(),
+			scopesToGrant.map((scopeId) => ({ scopeId }))
+		);
+	}
+
+	async function confirmExtension() {
+		if (!pendingExtension) return;
+		const { userId, expiresAt, items } = pendingExtension;
+		createError = null;
+		pendingExtension = null;
+		await submitGrants(
+			userId,
+			expiresAt,
+			items.map((item) => ({ scopeId: item.scopeId, extendsGrantId: item.grantId }))
+		);
+	}
+
+	async function submitGrants(
+		userId: string,
+		expiresAt: string,
+		requests: { scopeId: string; extendsGrantId?: string }[]
+	) {
 		const startsAt = new Date().toISOString();
 
 		isSubmittingCreate = true;
 		try {
 			const createdGrants: AdminGrantDto[] = [];
 			const failedScopes: string[] = [];
+			const extendable: NonNullable<typeof pendingExtension>['items'] = [];
 			let failureReason = '';
 
-			for (const scId of scopesToGrant) {
+			for (const { scopeId, extendsGrantId } of requests) {
 				try {
 					const res = await fetch('/api/academy/admin/grants', {
 						method: 'POST',
 						headers: { 'content-type': 'application/json' },
 						body: JSON.stringify({
 							userId,
-							scopeId: scId,
+							scopeId,
 							startsAt,
 							expiresAt,
-							source: 'manual'
+							source: 'manual',
+							extendsGrantId
 						})
 					});
 
 					const body = await res.json();
 					if (res.ok) {
 						createdGrants.push(body);
-					} else {
-						failedScopes.push(scId);
-						failureReason = body.message || failureReason;
+						continue;
 					}
+					const current = body.details;
+					if (
+						body.error === 'GRANT_ALREADY_ACTIVE' &&
+						current &&
+						// Same end date is a repeated submission, not worth offering as an extension.
+						new Date(current.expiresAt) < new Date(expiresAt) &&
+						new Date(current.expiresAt).toDateString() !== new Date(expiresAt).toDateString()
+					) {
+						extendable.push({
+							scopeId,
+							grantId: current.grantId,
+							currentExpiresAt: current.expiresAt
+						});
+					}
+					failedScopes.push(scopeId);
+					failureReason = body.message || failureReason;
 				} catch {
-					failedScopes.push(scId);
+					failedScopes.push(scopeId);
 				}
 			}
 
-			if (createdGrants.length > 0) {
-				grants = [...createdGrants, ...grants];
+			grants = [...createdGrants, ...grants];
+			if (extendable.length > 0) {
+				// Stay open so the admin can decide; nothing is extended without confirmation.
+				pendingExtension = { userId, expiresAt, items: extendable };
+				const others = failedScopes.length - extendable.length;
+				createError = [
+					createdGrants.length > 0 ? `${createdGrants.length} akses baru diberikan.` : '',
+					others > 0 ? `${others} scope lain gagal.` : '',
+					failureReason
+				]
+					.filter(Boolean)
+					.join(' ');
+			} else if (createdGrants.length > 0) {
 				isCreateModalOpen = false;
 
 				if (failedScopes.length > 0) {
@@ -560,6 +625,31 @@
 				<div class="rounded-lg p-3 text-xs bg-red-500/10 border border-red-500/20 text-red-400 flex items-center gap-2">
 					<AlertCircle class="h-4 w-4 shrink-0" />
 					<span>{createError}</span>
+				</div>
+			{/if}
+
+			{#if pendingExtension}
+				<div class="rounded-lg p-3 text-xs border border-orange-500/30 bg-orange-500/10 text-foreground space-y-2">
+					<p>
+						Perpanjang akses sampai
+						<strong>{new Date(pendingExtension.expiresAt).toLocaleDateString('id-ID')}</strong>?
+					</p>
+					<ul class="max-h-24 overflow-y-auto list-disc pl-4">
+						{#each pendingExtension.items as item (item.scopeId)}
+							<li>
+								{getScopeName(item.scopeId)}: berlaku sampai
+								{new Date(item.currentExpiresAt).toLocaleDateString('id-ID')}
+							</li>
+						{/each}
+					</ul>
+					<button
+						type="button"
+						onclick={confirmExtension}
+						disabled={isSubmittingCreate}
+						class="px-3 py-1.5 rounded-md bg-orange-600 hover:bg-orange-500 text-white font-medium disabled:opacity-50"
+					>
+						Perpanjang Akses
+					</button>
 				</div>
 			{/if}
 

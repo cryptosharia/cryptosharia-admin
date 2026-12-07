@@ -21,6 +21,7 @@ export interface ApiClientResponse<T> {
 	data: T | null;
 	error?: string;
 	message?: string;
+	details?: Record<string, unknown>;
 }
 
 export function getAcademyApiBaseUrl(): string {
@@ -97,7 +98,10 @@ export async function academyApiFetch<T = unknown>(
 				ok: false,
 				data: null,
 				error,
-				message
+				message,
+				...(failure.details && typeof failure.details === 'object'
+					? { details: failure.details as Record<string, unknown> }
+					: {})
 			};
 		}
 
