@@ -14,6 +14,9 @@
 		"./phase2-bff-auth-rbac.test.ts",
 		"./phase2-bff-endpoints.test.ts",
 		"./otp-request-outcome.test.ts",
-		"./curriculum-creation.test.ts"
+		"./curriculum-creation.test.ts",
+		"../src/lib/server/grantPolicy.ts",
+		"../src/lib/upload-limits.ts",
+		"./p01-policy.test.ts"
 	]
 }
