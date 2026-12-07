@@ -2,6 +2,7 @@ import { env } from '$env/dynamic/public';
 import { redirect, type Handle, type HandleFetch } from '@sveltejs/kit';
 import { createApiClient } from '$lib/api';
 import { ADMIN_ROLES, getRolePermissions } from '$lib/permissions';
+import { acquireUploadSlot, GATED_BODY_BYTES, UPLOAD_BUSY_MESSAGE } from '$lib/server/uploadGate';
 
 function isTokenExpiring(token: string) {
 	try {
@@ -166,7 +167,12 @@ export const handle: Handle = async ({ event, resolve }) => {
 		(Number(event.request.headers.get('content-length') ?? 0) > 512 * 1024 ||
 			event.request.headers.has('transfer-encoding'))
 	) {
-		// The body is left unread, so the connection must not be reused.
+		// Discard a declared-length body without keeping it, so the client receives
+		// the 413 instead of a reset mid-upload. BODY_SIZE_LIMIT errors the stream
+		// above its cap; unbounded chunked bodies are not read at all.
+		if (!event.request.headers.has('transfer-encoding')) {
+			await event.request.body?.pipeTo(new WritableStream()).catch(() => {});
+		}
 		return new Response('Payload Too Large', { status: 413, headers: { connection: 'close' } });
 	}
 
@@ -202,5 +208,39 @@ export const handle: Handle = async ({ event, resolve }) => {
 		throw redirect(303, '/dashboard');
 	}
 
-	return resolve(event);
+	const uploading =
+		['POST', 'PUT', 'PATCH'].includes(event.request.method) &&
+		(Number(event.request.headers.get('content-length') ?? 0) > GATED_BODY_BYTES ||
+			event.request.headers.has('transfer-encoding'));
+	if (!uploading) return resolve(event);
+
+	const release = await acquireUploadSlot(event.request.signal);
+	if (!release) {
+		// Drain rather than cancel: cancelling destroys the socket before the reply.
+		await event.request.body?.pipeTo(new WritableStream()).catch(() => {});
+		// Readable by both `use:enhance` (type/error) and the editor upload (message).
+		return new Response(
+			JSON.stringify({
+				type: 'error',
+				status: 503,
+				error: { message: UPLOAD_BUSY_MESSAGE },
+				success: false,
+				message: UPLOAD_BUSY_MESSAGE
+			}),
+			{
+				status: 503,
+				headers: {
+					'cache-control': 'no-store',
+					'content-type': 'application/json; charset=utf-8',
+					'retry-after': '10',
+					connection: 'close'
+				}
+			}
+		);
+	}
+	try {
+		return await resolve(event);
+	} finally {
+		release();
+	}
 };
