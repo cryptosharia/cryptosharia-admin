@@ -15,7 +15,8 @@ Self-review by the implementer; no separate reviewer.
 | Private information exposed? | Search returns id, name, email, role, avatar to users who already hold `users.read` |
 | Other services affected? | No |
 
+Decided (2026-12-07, by the requester): an `academy.manage` holder **may** grant learning access to themselves. No code change. This was already possible by UUID; search now makes it easier. Access still requires an explicit grant.
+
 Open items (not changed):
-1. **Policy decision:** an `academy.manage` holder can grant learning access to themselves. This was already possible by UUID; search now makes it easier.
-2. Inactive-user and duplicate checks live in the Admin server only. A direct API call by an admin bypasses them; two simultaneous requests can still both create a grant.
-3. SVG covers are still accepted, as before.
+1. Inactive-user and duplicate checks live in the Admin server only. A direct API call by an admin bypasses them; two simultaneous requests can still both create a grant.
+2. SVG covers are still accepted, as before.
