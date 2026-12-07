@@ -1,0 +1,46 @@
+PASS CS001 small-cover draft
+PASS CS001 small-cover published
+PASS CS001 cover above 512 KiB (draft)
+PASS CS001 cover exactly 4 MiB (publish)
+PASS CS001 cover above 4 MiB rejected clearly
+PASS CS001 invalid file type rejected
+PASS CS001 request above BODY_SIZE_LIMIT is controlled
+PASS CS001 long Markdown (900 KB)
+PASS CS001 text above API JSON limit rejected clearly
+PASS CS001 WYSIWYG-style Markdown with images
+PASS CS001 draft reopen and edit keeps content, publish edit works
+PASS CS001 repeated/concurrent submission creates one post
+PASS CS001 anonymous submission rejected
+PASS CS001 member submission rejected
+PASS CS001 anonymous large body refused before parsing
+PASS CS001 storage failure publishes nothing
+PASS CS001 editor image 9.9 MiB accepted
+PASS CS001 editor image above 10 MiB rejected clearly
+PASS CS001 editor image invalid type rejected
+PASS CS001 editor image anonymous/member rejected
+PASS CS005 search finds active member by email and name
+PASS CS005 search finds active admin by email and name
+PASS CS005 search finds active super_admin by email and name
+PASS CS005 search finds active posts_manager by email and name
+PASS CS005 search excludes inactive accounts
+PASS CS005 search limit stays bounded
+PASS CS005 search denied to anonymous, member, posts_manager
+PASS CS005 admin/super admin/member without grant get no learner media
+PASS CS005 unauthorized grant creation and self-grant denied
+PASS CS005 explicit grant to superadmin: only that scope opens, audit recorded
+PASS CS005 explicit grant to admin: only that scope opens, audit recorded
+PASS CS005 explicit grant to member: only that scope opens, audit recorded
+PASS CS005 duplicate grant refused, extension allowed
+PASS CS005 progress persists for entitled user only
+PASS CS005 revocation removes access and shows who revoked
+PASS CS005 new grant after revocation restores access
+PASS CS005 expired grant denied
+PASS CS005 inactive, unknown user and unknown scope refused
+PASS CS001 UI desktop: errors keep content, then save succeeds
+PASS CS001 UI mobile: errors keep content, then save succeeds
+PASS CS001 UI editor image above 512 KiB is uploaded into the body
+PASS CS001 UI saving a published post twice keeps its status and fields
+PASS CS005 UI desktop: search states and grant to super admin
+PASS CS005 UI mobile: search states and grant to super admin
+
+P01 E2E: 44 passed, 0 failed

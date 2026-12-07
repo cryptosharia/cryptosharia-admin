@@ -1,0 +1,98 @@
+// Isolated API for P01 testing. Boots the unmodified AppModule against a throwaway
+// database; only external providers (mail, ImgBB, market data) are faked.
+import { Test } from '@nestjs/testing';
+import {
+  FastifyAdapter,
+  NestFastifyApplication,
+} from '@nestjs/platform-fastify';
+import multipart from '@fastify/multipart';
+import { existsSync, writeFileSync } from 'node:fs';
+import { Client } from 'pg';
+import { AppModule } from '#src/app.module';
+import { MailerService } from '#src/modules/mailer/mailer.service';
+import { ImageProviderService } from '#src/modules/image-provider/image-provider.service';
+import { MarketDataService } from '#src/modules/market-data/market-data.service';
+import { CryptoService } from '#src/modules/crypto/crypto.service';
+
+class FakeImageProvider {
+  upload(input: { file: Blob; filename: string; contentType: string }) {
+    return Promise.resolve({
+      providerId: `fake-${Date.now()}-${Math.random()}`,
+      title: input.filename,
+      url: 'https://i.ibb.co/p01-fake.png',
+      width: 10,
+      height: 10,
+      size: input.file.size,
+      filename: input.filename,
+      mimeType: input.contentType,
+      deleteUrl: 'https://ibb.co/p01-fake',
+    });
+  }
+}
+
+const dir = process.env.P01_DIR!;
+
+it('serves until the stop file appears', async () => {
+  const moduleRef = await Test.createTestingModule({ imports: [AppModule] })
+    .overrideProvider(MailerService)
+    .useValue({ send: () => Promise.resolve() })
+    .overrideProvider(ImageProviderService)
+    .useClass(FakeImageProvider)
+    .overrideProvider(MarketDataService)
+    .useValue({})
+    .compile();
+  const app = moduleRef.createNestApplication<NestFastifyApplication>(
+    new FastifyAdapter({ routerOptions: { maxParamLength: 500 } }),
+  );
+  await app.register(multipart, {
+    limits: { files: 1, fileSize: 32 * 1024 * 1024 },
+  });
+
+  const db = new Client({ connectionString: process.env.DATABASE_URL });
+  await db.connect();
+  const seed: [string, string, string, string][] = [
+    ['superadmin', 'Sinta Superadmin', 'super_admin', 'active'],
+    ['admin', 'Adi Admin', 'admin', 'active'],
+    ['editor', 'Eka Editor', 'posts_manager', 'active'],
+    ['member', 'Mira Member', 'member', 'active'],
+    ['member2', 'Maman Member', 'member', 'active'],
+    ['inactive', 'Ina Nonaktif', 'member', 'inactive'],
+    ['inactiveadmin', 'Iwan Nonaktif', 'admin', 'inactive'],
+  ];
+  const crypto = app.get(CryptoService);
+  const users: Record<string, { id: string; email: string; token: string }> = {};
+  for (const [key, name, role, status] of seed) {
+    const email = `${key}@p01.test`;
+    const { rows } = await db.query(
+      `insert into users (id, name, email, role, status) values (gen_random_uuid(), $1, $2, $3, $4)
+       on conflict (email) do update set role = excluded.role, status = excluded.status returning id`,
+      [name, email, role, status],
+    );
+    users[key] = {
+      id: rows[0].id,
+      email,
+      token: await crypto.signJwt(
+        { sub: rows[0].id, role },
+        { issuer: 'api.cryptosharia.id', expiresIn: 6 * 3600 },
+      ),
+    };
+  }
+  await db.query(`insert into academy_scopes (id, name) values ('p01-scope-a','P01 Scope A'), ('p01-scope-b','P01 Scope B') on conflict do nothing`);
+  for (const s of ['a', 'b']) {
+    await db.query(
+      `insert into academy_content (id, kind, parent_id, subject_id, title, scope_id, status, duration_seconds, "order")
+       values ($1,'lesson','p01-chapter',(enum_range(null::academy_subject))[1],$2,$3,'published',600,$4) on conflict do nothing`,
+      [`p01-lesson-${s}`, `P01 Lesson ${s}`, `p01-scope-${s}`, s === 'a' ? 1 : 2],
+    );
+    await db.query(
+      `insert into academy_lesson_media (lesson_id, video_id) values ($1,$2) on conflict do nothing`,
+      [`p01-lesson-${s}`, `p01video${s}`],
+    );
+  }
+  await db.end();
+
+  await app.listen(Number(process.env.PORT), '127.0.0.1');
+  writeFileSync(`${dir}/users.json`, JSON.stringify(users));
+  while (!existsSync(`${dir}/stop`)) await new Promise((r) => setTimeout(r, 500));
+  await app.close();
+});

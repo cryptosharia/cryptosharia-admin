@@ -1,0 +1,20 @@
+PASS SSR dashboard and settings exclude credential values and fields
+PASS SvelteKit page data has exactly the public DTO in BOTH sinks
+PASS Authenticated server load keeps bearer AND private API key
+PASS Authenticated API-backed form action success and failure are credential-free
+PASS Settings success and unsupported-auth form failures do not serialize locals
+PASS Invalid OTP and non-admin OTP login failures do not expose issued credentials
+PASS Authenticated framework error responses are no-store and credential-free
+PASS Guest is redirected and non-admin is rejected before a mutation
+PASS All four existing administrative roles retain app admission
+PASS Main token listing, detail and creation routes preserve the role guard
+PASS Main token create and detail actions retain authenticated API delegation
+PASS Expiry refresh and auth/me retry remain server-only
+PASS Failed refresh clears current cookies and returns login without page credentials
+PASS Password login toggles visibility, rejects credentials and admits only admin roles
+PASS Admin browser retains OTP login as a working fallback
+PASS Admin reset request and token reset use the generic browser flow
+PASS Main sidebar shows token access only to cryptoasset managers
+PASS Internal server endpoint forwards server credentials without returning them
+PASS Logout delegates signout, deletes all auth cookies and returns guest login
+PASS No credential values in captured browser responses or server logs
