@@ -158,6 +158,18 @@ export const handle: Handle = async ({ event, resolve }) => {
 		}
 	}
 
+	// Only signed-in admins need large uploads; BODY_SIZE_LIMIT is raised for them,
+	// so anonymous requests (login, reset password) keep the former 512 KiB ceiling.
+	if (
+		!event.locals.user &&
+		['POST', 'PUT', 'DELETE', 'PATCH'].includes(event.request.method) &&
+		(Number(event.request.headers.get('content-length') ?? 0) > 512 * 1024 ||
+			event.request.headers.has('transfer-encoding'))
+	) {
+		// The body is left unread, so the connection must not be reused.
+		return new Response('Payload Too Large', { status: 413, headers: { connection: 'close' } });
+	}
+
 	// 4. Protect app routes
 	if (!event.locals.user && !isAuthRoute) {
 		if (!event.url.pathname.startsWith('/api')) {
