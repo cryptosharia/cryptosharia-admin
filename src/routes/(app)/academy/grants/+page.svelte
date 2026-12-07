@@ -26,8 +26,20 @@
 		id: string;
 		name: string;
 		email: string;
+		role: string;
 		avatarUrl?: string;
 	}
+
+	const ROLE_LABELS: Record<string, string> = {
+		member: 'Member',
+		posts_manager: 'Posts Manager',
+		cryptoassets_manager: 'Cryptoassets Manager',
+		admin: 'Admin',
+		super_admin: 'Super Admin'
+	};
+
+	const isExpired = (grant: AdminGrantDto) =>
+		Boolean(grant.expiresAt) && new Date(grant.expiresAt!).getTime() <= Date.now();
 
 	let { data } = $props();
 
@@ -44,6 +56,7 @@
 	let studentSearchQuery = $state('');
 	let isSearchingStudents = $state(false);
 	let searchedStudents = $state<StudentResult[]>([]);
+	let searchError = $state('');
 	let selectedStudent = $state<StudentResult | null>(null);
 	let manualUserId = $state('');
 	let isManualUserMode = $state(false);
@@ -86,41 +99,47 @@
 			const matchesScope = scopeFilter === 'all' || g.scopeId === scopeFilter;
 			const matchesStatus =
 				statusFilter === 'all' ||
-				(statusFilter === 'active' && g.state === 'active') ||
+				(statusFilter === 'active' && g.state === 'active' && !isExpired(g)) ||
 				(statusFilter === 'revoked' && g.state === 'revoked');
 
 			return matchesSearch && matchesScope && matchesStatus;
 		})
 	);
 
-	let activeCount = $derived(grants.filter((g) => g.state === 'active').length);
-	let revokedCount = $derived(grants.filter((g) => g.state === 'revoked').length);
+	let activeCount = $derived(grants.filter((g) => g.state === 'active' && !isExpired(g)).length);
+	let revokedCount = $derived(grants.length - activeCount);
 
-	// Student search debounced
+	// User search debounced
 	let searchTimeout: ReturnType<typeof setTimeout>;
+	let searchSequence = 0;
 	function handleStudentSearchInput() {
 		clearTimeout(searchTimeout);
-		if (!studentSearchQuery.trim()) {
-			searchedStudents = [];
+		const sequence = ++searchSequence;
+		searchError = '';
+		searchedStudents = [];
+		const query = studentSearchQuery.trim();
+		if (!query) {
+			isSearchingStudents = false;
 			return;
 		}
 
+		isSearchingStudents = true;
 		searchTimeout = setTimeout(async () => {
-			isSearchingStudents = true;
+			let results: StudentResult[] = [];
+			let failure = '';
 			try {
-				const res = await fetch(
-					`/api/academy/admin/users/search?q=${encodeURIComponent(studentSearchQuery.trim())}`
-				);
-				if (res.ok) {
-					searchedStudents = await res.json();
-				} else {
-					searchedStudents = [];
-				}
+				const res = await fetch(`/api/academy/admin/users/search?q=${encodeURIComponent(query)}`);
+				const body = await res.json().catch(() => null);
+				if (res.ok && Array.isArray(body)) results = body;
+				else failure = body?.message || `Pencarian pengguna gagal (${res.status}).`;
 			} catch {
-				searchedStudents = [];
-			} finally {
-				isSearchingStudents = false;
+				failure = 'Pencarian pengguna gagal karena gangguan jaringan.';
 			}
+			// A slower, older request must not overwrite the newest result.
+			if (sequence !== searchSequence) return;
+			searchedStudents = results;
+			searchError = failure;
+			isSearchingStudents = false;
 		}, 300);
 	}
 
@@ -134,6 +153,7 @@
 		selectedStudent = null;
 		studentSearchQuery = '';
 		searchedStudents = [];
+		searchError = '';
 		manualUserId = '';
 		isManualUserMode = false;
 		grantAccessMode = 'all';
@@ -172,7 +192,7 @@
 		const userId = isManualUserMode ? manualUserId.trim() : selectedStudent?.id;
 
 		if (!userId) {
-			createError = 'Pilih siswa dari pencarian atau masukkan User ID.';
+			createError = 'Pilih pengguna dari pencarian atau masukkan User ID.';
 			return;
 		}
 
@@ -198,6 +218,7 @@
 		try {
 			const createdGrants: AdminGrantDto[] = [];
 			const failedScopes: string[] = [];
+			let failureReason = '';
 
 			for (const scId of scopesToGrant) {
 				try {
@@ -218,6 +239,7 @@
 						createdGrants.push(body);
 					} else {
 						failedScopes.push(scId);
+						failureReason = body.message || failureReason;
 					}
 				} catch {
 					failedScopes.push(scId);
@@ -231,7 +253,7 @@
 				if (failedScopes.length > 0) {
 					showFeedback(
 						'error',
-						`${createdGrants.length} akses berhasil diberikan, namun gagal untuk: ${failedScopes.join(', ')}`
+						`${createdGrants.length} akses berhasil diberikan, namun gagal untuk: ${failedScopes.join(', ')}. ${failureReason}`
 					);
 				} else {
 					const label =
@@ -241,7 +263,7 @@
 					showFeedback('success', `Akses ${label} berhasil diberikan ke pengguna.`);
 				}
 			} else {
-				createError = 'Gagal memberikan hak akses untuk scope yang dipilih.';
+				createError = failureReason || 'Gagal memberikan hak akses untuk scope yang dipilih.';
 			}
 		} catch {
 			createError = 'Terjadi kesalahan jaringan saat membuat grant.';
@@ -289,7 +311,7 @@
 </script>
 
 <svelte:head>
-	<title>Hak Akses Siswa (Grants) | CryptoSharia Admin</title>
+	<title>Hak Akses Pembelajaran (Grants) | CryptoSharia Admin</title>
 </svelte:head>
 
 <div class="space-y-6">
@@ -299,14 +321,14 @@
 			<div class="flex items-center gap-2 text-xs text-muted-foreground mb-1">
 				<a href={resolve('/academy/overview')} class="hover:underline">Academy</a>
 				<ChevronRight class="h-3 w-3" />
-				<span class="text-foreground">Student Grants</span>
+				<span class="text-foreground">Learning Grants</span>
 			</div>
 			<h1 class="text-2xl font-bold tracking-tight text-foreground flex items-center gap-2">
 				<KeyRound class="h-6 w-6 text-orange-500" />
-				Hak Akses Siswa (Grants)
+				Hak Akses Pembelajaran
 			</h1>
 			<p class="text-sm text-muted-foreground">
-				Entitlement dan izin akses materi pembelajaran untuk akun siswa CryptoSharia.
+				Entitlement dan izin akses materi pembelajaran untuk akun pengguna CryptoSharia, termasuk admin.
 			</p>
 		</div>
 
@@ -316,7 +338,7 @@
 				class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-orange-600 hover:bg-orange-500 text-white font-medium text-sm shadow-sm transition-all focus:outline-none focus:ring-2 focus:ring-orange-500/50"
 			>
 				<Plus class="h-4 w-4" />
-				Beri Akses Siswa
+				Beri Akses Belajar
 			</button>
 		</div>
 	</div>
@@ -424,7 +446,7 @@
 				{#if searchQuery || scopeFilter !== 'all' || statusFilter !== 'all'}
 					Tidak ada grant yang cocok dengan filter atau pencarian saat ini.
 				{:else}
-					Belum ada hak akses siswa yang terdaftar. Klik tombol <strong>Beri Akses Siswa</strong> untuk menambahkan.
+					Belum ada hak akses yang terdaftar. Klik tombol <strong>Beri Akses Belajar</strong> untuk menambahkan.
 				{/if}
 			</div>
 		{:else}
@@ -432,7 +454,7 @@
 				<table class="w-full text-sm text-left">
 					<thead class="bg-muted/50 text-xs uppercase text-muted-foreground border-b border-border">
 						<tr>
-							<th class="px-4 py-3">Siswa (User ID)</th>
+							<th class="px-4 py-3">Pengguna (User ID)</th>
 							<th class="px-4 py-3">Tingkatan (Scope)</th>
 							<th class="px-4 py-3">Status</th>
 							<th class="px-4 py-3">Masa Berlaku</th>
@@ -468,7 +490,11 @@
 									</div>
 								</td>
 								<td class="px-4 py-3">
-									{#if grant.state === 'active'}
+									{#if grant.state === 'active' && isExpired(grant)}
+										<span class="inline-flex items-center gap-1 text-xs font-semibold text-amber-400 bg-amber-500/10 px-2 py-0.5 rounded-full border border-amber-500/20">
+											<Clock class="h-3 w-3" /> Kedaluwarsa
+										</span>
+									{:else if grant.state === 'active'}
 										<span class="inline-flex items-center gap-1 text-xs font-semibold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-full border border-emerald-500/20">
 											<CheckCircle2 class="h-3 w-3" /> Aktif
 										</span>
@@ -520,7 +546,7 @@
 			<div class="flex items-center justify-between border-b border-border pb-3">
 				<h3 class="font-bold text-foreground text-lg flex items-center gap-2">
 					<KeyRound class="h-5 w-5 text-orange-500" />
-					Beri Hak Akses Siswa (Grant)
+					Beri Hak Akses Pembelajaran
 				</h3>
 				<button
 					onclick={() => isCreateModalOpen = false}
@@ -542,7 +568,7 @@
 				<div>
 					<div class="flex items-center justify-between mb-1">
 						<span class="block text-xs font-medium text-foreground">
-							Pilih Siswa <span class="text-orange-500">*</span>
+							Cari Pengguna <span class="text-orange-500">*</span>
 						</span>
 						<button
 							type="button"
@@ -569,7 +595,9 @@
 									</div>
 									<div>
 										<div class="text-xs font-semibold text-foreground">{selectedStudent.name}</div>
-										<div class="text-[11px] text-muted-foreground">{selectedStudent.email}</div>
+										<div class="text-[11px] text-muted-foreground">
+											{selectedStudent.email} · {ROLE_LABELS[selectedStudent.role] ?? selectedStudent.role}
+										</div>
 									</div>
 								</div>
 								<button
@@ -588,7 +616,7 @@
 										type="text"
 										bind:value={studentSearchQuery}
 										oninput={handleStudentSearchInput}
-										placeholder="Ketik nama atau email siswa..."
+										placeholder="Ketik nama atau email pengguna..."
 										class="w-full pl-9 pr-8 py-2 bg-background border border-border rounded-lg text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-orange-500/50"
 									/>
 									{#if isSearchingStudents}
@@ -606,15 +634,21 @@
 											>
 												<div>
 													<div class="text-xs font-medium text-foreground">{student.name}</div>
-													<div class="text-[11px] text-muted-foreground">{student.email}</div>
+													<div class="text-[11px] text-muted-foreground">
+														{student.email} · {ROLE_LABELS[student.role] ?? student.role}
+													</div>
 												</div>
 												<span class="text-[10px] text-orange-400 font-medium">Pilih &rarr;</span>
 											</button>
 										{/each}
 									</div>
+								{:else if searchError}
+									<div role="alert" class="absolute z-20 left-0 right-0 mt-1 p-3 bg-card border border-red-500/30 rounded-lg text-xs text-red-400 text-center shadow-lg">
+										{searchError}
+									</div>
 								{:else if studentSearchQuery.trim() && !isSearchingStudents}
 									<div class="absolute z-20 left-0 right-0 mt-1 p-3 bg-card border border-border rounded-lg text-xs text-muted-foreground text-center shadow-lg">
-										Tidak ditemukan siswa dengan kata kunci "{studentSearchQuery}".
+										Tidak ada pengguna aktif yang cocok dengan "{studentSearchQuery}". Akun nonaktif tidak dapat diberi akses.
 									</div>
 								{/if}
 							</div>
@@ -625,7 +659,7 @@
 				<!-- Scope Selection Mode -->
 				<div class="space-y-2">
 					<span class="block text-xs font-medium text-foreground">
-						Pilihan Akses Siswa <span class="text-orange-500">*</span>
+						Pilihan Akses <span class="text-orange-500">*</span>
 					</span>
 					<div class="grid grid-cols-2 gap-2">
 						<button
@@ -666,7 +700,7 @@
 									Akses Penuh Seluruh Materi ({scopes.filter((s) => s.isActive).length} Scope)
 								</p>
 								<p class="text-[11px] text-muted-foreground mt-0.5">
-									Siswa langsung diberikan akses ke semua scope kurikulum sekaligus dalam satu klik.
+									Pengguna langsung diberikan akses ke semua scope kurikulum sekaligus dalam satu klik.
 								</p>
 							</div>
 						</div>
@@ -723,8 +757,10 @@
 							</div>
 						</div>
 					{/if}
-				</div>
-
+				</div>
+
+
+
 				<!-- Duration Selection -->
 				<div>
 					<span class="block text-xs font-medium text-foreground mb-1">
@@ -811,7 +847,7 @@
 				</div>
 				<div>
 					<h3 class="font-bold text-foreground text-base">Cabut Hak Akses?</h3>
-					<p class="text-xs text-muted-foreground">Tindakan ini akan menghentikan akses siswa ke materi terkait.</p>
+					<p class="text-xs text-muted-foreground">Tindakan ini akan menghentikan akses pengguna ke materi terkait.</p>
 				</div>
 			</div>
 
