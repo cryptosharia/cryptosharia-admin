@@ -180,6 +180,13 @@ await check('CS001 anonymous large body refused before parsing', async () => {
 	});
 	assert.equal(response.status, 413);
 });
+await check('CS001 valid upload after early rejection on a reused connection', async () => {
+	for (let i = 0; i < 3; i++) {
+		const refused = await editorImage(2 * MB, { who: null }).catch((error) => ({ status: error.message }));
+		assert.equal(refused.status, 413);
+		assert.equal((await editorImage(2 * MB)).data?.success, true);
+	}
+});
 await check('CS001 storage failure publishes nothing', async () => {
 	renameSync(env.P01_ASSET_DIR, `${env.P01_ASSET_DIR}.off`);
 	try {
@@ -240,12 +247,12 @@ await check('CS005 search denied to anonymous, member, posts_manager', async () 
 });
 
 const days = (n) => new Date(Date.now() + n * 86_400_000).toISOString();
-async function grant(target, { who = 'superadmin', scopeId = 'p01-scope-a', expiresAt = days(30), userId } = {}) {
+async function grant(target, { who = 'superadmin', scopeId = 'p01-scope-a', expiresAt = days(30), userId, extendsGrantId } = {}) {
 	const response = await fetch(`${admin}/api/academy/admin/grants`, {
 		method: 'POST',
 		redirect: 'manual',
 		headers: { ...as(who), origin: admin, 'content-type': 'application/json' },
-		body: JSON.stringify({ userId: userId ?? users[target].id, scopeId, expiresAt })
+		body: JSON.stringify({ userId: userId ?? users[target].id, scopeId, expiresAt, extendsGrantId })
 	});
 	return { status: response.status, data: await response.json().catch(() => null) };
 }
@@ -295,11 +302,40 @@ for (const who of ['superadmin', 'admin', 'member']) {
 		assert.equal(row.createdBy, users.superadmin.id);
 	});
 }
-await check('CS005 duplicate grant refused, extension allowed', async () => {
+await check('CS005 duplicate refused; extension only with confirmation, once', async () => {
 	const duplicate = await grant('member');
 	assert.equal(duplicate.status, 409, JSON.stringify(duplicate.data));
-	assert.equal((await grant('member', { expiresAt: days(90) })).status, 201);
+	assert.equal((await grant('member', { expiresAt: days(90) })).data.error, 'GRANT_ALREADY_ACTIVE');
+	const extendsGrantId = duplicate.data.details.grantId;
+	assert.equal((await grant('member', { expiresAt: days(90), extendsGrantId })).status, 201);
+	const replay = await grant('member', { expiresAt: days(90), extendsGrantId });
+	assert.equal(replay.data.error, 'GRANT_EXTENSION_STALE');
 });
+await check('CS005 concurrent requests through Admin create one grant', async () => {
+	await clearGrants();
+	const results = await Promise.all(Array.from({ length: 8 }, () => grant('member2', { scopeId: 'p01-scope-b' })));
+	assert.equal(results.filter((r) => r.status === 201).length, 1);
+	assert.equal(results.filter((r) => r.status === 409).length, 7);
+});
+await check('CS005 direct API: self-grant allowed, inactive and unknown refused', async () => {
+	await clearGrants();
+	const direct = (userId) =>
+		apiCall('/academy/admin/grants', { method: 'POST', body: { userId, scopeId: 'p01-scope-a', expiresAt: days(30) } });
+	assert.equal((await direct(users.superadmin.id)).status, 201);
+	assert.equal((await direct(users.inactive.id)).data.error, 'USER_INELIGIBLE');
+	assert.equal((await direct(users.inactiveadmin.id)).data.error, 'USER_INELIGIBLE');
+	assert.equal((await direct('00000000-0000-4000-8000-000000000000')).data.error, 'USER_NOT_FOUND');
+});
+await check('CS005 CMS preview works without a learner entitlement', async () => {
+	await clearGrants();
+	await denied('admin');
+	const preview = await apiCall('/academy/admin/content/p01-lesson-a/media', { who: 'admin' });
+	assert.equal(preview.status, 200);
+	assert.equal(preview.data.videoId, 'p01videoa');
+	assert.equal((await apiCall('/academy/admin/content/p01-lesson-a/media', { who: 'member' })).status, 403);
+});
+await clearGrants();
+for (const who of ['superadmin', 'admin', 'member']) assert.equal((await grant(who)).status, 201);
 await check('CS005 progress persists for entitled user only', async () => {
 	const put = (who) =>
 		apiCall('/academy/me/progress/p01-lesson-a', { who, method: 'PUT', body: { version: 1, positionSeconds: 42 } });
@@ -319,12 +355,16 @@ await check('CS005 new grant after revocation restores access', async () => {
 	assert.equal((await grant('member')).status, 201);
 	assert.equal((await lesson('member')).status, 200);
 });
-await check('CS005 expired grant denied', async () => {
-	const r = await apiCall('/academy/admin/grants', {
+await check('CS005 expired grant denied; past period cannot be created', async () => {
+	const past = await apiCall('/academy/admin/grants', {
 		method: 'POST',
 		body: { userId: users.member2.id, scopeId: 'p01-scope-a', startsAt: days(-10), expiresAt: days(-1) }
 	});
+	assert.equal(past.data.error, 'INVALID_GRANT_PERIOD');
+	const r = await grant('member2', { expiresAt: new Date(Date.now() + 2000).toISOString() });
 	assert.equal(r.status, 201, JSON.stringify(r.data));
+	assert.equal((await lesson('member2')).status, 200);
+	await new Promise((done) => setTimeout(done, 2300));
 	await denied('member2');
 });
 await check('CS005 inactive, unknown user and unknown scope refused', async () => {
@@ -443,8 +483,20 @@ for (const [device, viewport] of [
 		await box.fill('superadmin@p01');
 		await page.getByRole('button', { name: /Sinta Superadmin/ }).click();
 		await page.getByRole('button', { name: 'Terbitkan Grant' }).click();
-		await page.getByText('sudah memiliki akses aktif').waitFor();
+		await page.getByText('sudah memiliki hak akses').waitFor();
+		assert.equal(await page.getByRole('button', { name: 'Perpanjang Akses' }).count(), 0);
 		await shot(page, `cs005-${device}-duplicate`);
+		await page.getByRole('button', { name: '365 Hari' }).or(page.getByRole('button', { name: /1 Tahun/ })).first().click();
+		await page.getByRole('button', { name: 'Terbitkan Grant' }).click();
+		const extend = page.getByRole('button', { name: 'Perpanjang Akses' });
+		await extend.waitFor();
+		const count = async () => (await apiCall(`/academy/admin/grants?userId=${users.superadmin.id}`)).data.filter((g) => g.state === 'active').length;
+		const before = await count();
+		await shot(page, `cs005-${device}-extend`);
+		await extend.click();
+		// The modal closes only after every extension request has been answered.
+		await page.getByRole('button', { name: /Terbitkan Grant|Menerbitkan/ }).waitFor({ state: 'hidden' });
+		assert.ok((await count()) > before, 'extension recorded only after confirmation');
 		assert.deepEqual(page.errors, []);
 		await page.context().close();
 	});
