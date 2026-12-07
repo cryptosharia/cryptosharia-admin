@@ -23,7 +23,13 @@
 	import TagSelector from '$lib/components/TagSelector.svelte';
 	import ImageUpload from '$lib/components/ImageUpload.svelte';
 	import SaveProgress from '$lib/components/SaveProgress.svelte';
-	import { toast } from 'svelte-sonner';
+	import { uploadEditorImage } from '$lib/editor-image';
+	import {
+		articleProblem,
+		REQUEST_TOO_LARGE_MESSAGE,
+		SAVE_FAILED_MESSAGE
+	} from '$lib/upload-limits';
+	import type { SubmitFunction } from '@sveltejs/kit';
 
 	let { data, form } = $props();
 
@@ -71,13 +77,25 @@
 		saveLabel = '';
 	}
 
-	function enhanceSave() {
+	let submitError = $state('');
+
+	const enhanceSave: SubmitFunction = ({ formData, cancel }) => {
+		submitError = articleProblem(formData) ?? '';
+		if (submitError || isSaving) {
+			cancel();
+			return;
+		}
 		beginSave();
-		return async ({ update }: { update: () => Promise<void> }) => {
-			await update();
+		return async ({ result, update }) => {
+			// Applying an error result would replace the page and discard what was typed.
+			if (result.type === 'error') {
+				submitError = result.status === 413 ? REQUEST_TOO_LARGE_MESSAGE : SAVE_FAILED_MESSAGE;
+			} else {
+				await update({ reset: false });
+			}
 			finishSave();
 		};
-	}
+	};
 
 	let editorContainer: HTMLElement;
 	let editor: any;
@@ -123,35 +141,7 @@
 					}
 				},
 				hooks: {
-					addImageBlobHook: async (
-						blob: Blob,
-						callback: (url: string, altText: string) => void
-					) => {
-						const toastId = toast.loading('Uploading image...');
-						const formData = new FormData();
-						const fileName = (blob as File).name || 'upload.png';
-						formData.append('image', blob, fileName);
-						try {
-							const response = await fetch('/api/imgbb', {
-								method: 'POST',
-								body: formData
-							});
-							const res = await response.json();
-							if (res.success && res.url) {
-								const altText =
-									(document.getElementById('toastuiAltTextInput') as HTMLInputElement | null)
-										?.value || '';
-								callback(res.url, altText);
-								toast.success('Image uploaded successfully', { id: toastId });
-							} else {
-								console.error('Failed to upload image', res);
-								toast.error(res.message || 'Failed to upload image', { id: toastId });
-							}
-						} catch (err) {
-							console.error(err);
-							toast.error('Network error during upload', { id: toastId });
-						}
-					}
+					addImageBlobHook: uploadEditorImage
 				}
 			});
 		};
@@ -361,14 +351,23 @@
 
 						<SaveProgress active={isSaving} progress={saveProgress} label={saveLabel} />
 
-						{#if form?.message && !(form as any).success}
+						{#if submitError}
+							<div
+								role="alert"
+								class="rounded-md border border-destructive/20 bg-destructive/10 p-3 text-sm font-medium text-destructive"
+							>
+								{submitError}
+							</div>
+						{/if}
+
+						{#if !submitError && form?.message && !(form as any).success}
 							<div
 								class="animate-in fade-in slide-in-from-top-2 rounded-md border border-destructive/20 bg-destructive/10 p-3 text-sm font-medium text-destructive"
 							>
 								{form.message}
 							</div>
 						{/if}
-						{#if form?.success}
+						{#if !submitError && form?.success}
 							<div
 								class="animate-in fade-in slide-in-from-top-2 rounded-md border border-emerald-500/20 bg-emerald-500/10 p-3 text-sm font-medium text-emerald-600 dark:text-emerald-400"
 							>
@@ -392,6 +391,7 @@
 						<ImageUpload
 							name="coverImage"
 							label="Cover Image"
+							hint="PNG, JPG, SVG, WEBP. Maksimal 4 MB."
 							currentUrl={data.post.coverImage ?? null}
 							aspectRatio="video"
 						/>

@@ -1,15 +1,24 @@
 import { error, json } from '@sveltejs/kit';
 import { createApiClient } from '$lib/api';
+import { EDITOR_IMAGE_MAX_BYTES, imageProblem, REQUEST_TOO_LARGE_MESSAGE } from '$lib/upload-limits';
 import type { RequestHandler } from './$types';
 
 export const POST: RequestHandler = async ({ request, locals }) => {
 	if (!locals.user) throw error(401, 'Authentication required');
-	const formData = await request.formData();
-	const image = formData.get('image') as File;
+	let formData: FormData;
+	try {
+		formData = await request.formData();
+	} catch {
+		return json({ success: false, message: REQUEST_TOO_LARGE_MESSAGE }, { status: 413 });
+	}
+	const image = formData.get('image');
 
-	if (!image) {
+	if (!(image instanceof File)) {
 		throw error(400, 'Image file is required');
 	}
+
+	const problem = imageProblem(image, EDITOR_IMAGE_MAX_BYTES, 'Gambar');
+	if (problem) return json({ success: false, message: problem }, { status: 400 });
 
 	const client = createApiClient({ fetch, accessToken: locals.user?.accessToken });
 	const uploadForm = new FormData();

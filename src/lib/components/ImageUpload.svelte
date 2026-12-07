@@ -6,7 +6,8 @@
 		currentUrl = null as string | null,
 		required = false,
 		aspectRatio = 'square' as 'square' | 'video' | 'auto',
-		label = 'Image'
+		label = 'Image',
+		hint = 'PNG, JPG, SVG, WEBP supported.'
 	} = $props();
 
 	let preview = $state<string | null>(null);
@@ -143,5 +144,5 @@
 		<input type="hidden" name="remove_{name}" value="true" />
 	{/if}
 
-	<p class="text-[10px] text-muted-foreground">PNG, JPG, SVG, WEBP supported.</p>
+	<p class="text-[10px] text-muted-foreground">{hint}</p>
 </div>

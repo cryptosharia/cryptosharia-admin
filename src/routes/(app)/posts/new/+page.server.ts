@@ -1,6 +1,7 @@
 import { createApiClient } from '$lib/api';
 import { uploadAsset } from '$lib/server/assets';
 import { loadAllTags } from '$lib/server/tags';
+import { articleProblem, REQUEST_TOO_LARGE_MESSAGE } from '$lib/upload-limits';
 import { fail, redirect } from '@sveltejs/kit';
 import type { Actions, PageServerLoad } from './$types';
 
@@ -10,7 +11,13 @@ export const load: PageServerLoad = async ({ fetch, locals }) => {
 
 export const actions = {
 	default: async ({ request, fetch, locals }) => {
-		const formData = await request.formData();
+		let formData: FormData;
+		try {
+			formData = await request.formData();
+		} catch {
+			// The adapter aborts the body stream once BODY_SIZE_LIMIT is exceeded.
+			return fail(413, { message: REQUEST_TOO_LARGE_MESSAGE });
+		}
 		const client = createApiClient({
 			fetch,
 			accessToken: locals.user?.accessToken
@@ -43,6 +50,9 @@ export const actions = {
 				message: 'Title, slug, section, type, excerpt, and content are required.'
 			});
 		}
+
+		const problem = articleProblem(formData);
+		if (problem) return fail(400, { message: problem });
 
 		let coverImageId: string;
 
