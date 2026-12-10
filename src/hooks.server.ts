@@ -32,6 +32,16 @@ export const handleFetch: HandleFetch = async ({ event, request, fetch }) => {
 };
 
 export const handle: Handle = async ({ event, resolve }) => {
+	const resolveWithBoundedHeaders = async () => {
+		const response = await resolve(event);
+		// SvelteKit's Link preload hints can exceed the deployed proxy's default
+		// upstream header buffer and cause a 502. Stylesheets remain in the HTML;
+		// JavaScript loads normally, without these early preload hints.
+		if (response.headers.get('content-type')?.startsWith('text/html')) {
+			response.headers.delete('link');
+		}
+		return response;
+	};
 	// 1. CSRF Protection for state-changing HTTP methods
 	if (['POST', 'PUT', 'DELETE', 'PATCH'].includes(event.request.method)) {
 		const origin = event.request.headers.get('origin');
@@ -71,7 +81,7 @@ export const handle: Handle = async ({ event, resolve }) => {
 		}
 	}
 
-	if (event.url.pathname === '/api/health') return resolve(event);
+	if (event.url.pathname === '/api/health') return resolveWithBoundedHeaders();
 
 	let accessToken = event.cookies.get('access_token');
 	const refreshToken = event.cookies.get('refresh_token');
@@ -208,7 +218,7 @@ export const handle: Handle = async ({ event, resolve }) => {
 		['POST', 'PUT', 'PATCH'].includes(event.request.method) &&
 		(Number(event.request.headers.get('content-length') ?? 0) > GATED_BODY_BYTES ||
 			event.request.headers.has('transfer-encoding'));
-	if (!uploading) return resolve(event);
+	if (!uploading) return resolveWithBoundedHeaders();
 
 	const release = await acquireUploadSlot(event.request.signal);
 	if (!release) {
@@ -235,7 +245,7 @@ export const handle: Handle = async ({ event, resolve }) => {
 		);
 	}
 	try {
-		return await resolve(event);
+		return await resolveWithBoundedHeaders();
 	} finally {
 		release();
 	}

@@ -337,6 +337,12 @@ try {
 				safePayload(await res.text(), path);
 			}
 		});
+		await record('HTML preload hints do not overflow the proxy header buffer', async () => {
+			const res = await admin.request.get(`${origin}/posts/new`);
+			assert.equal(res.status(), 200);
+			assert.equal(res.headers().link, undefined);
+			assert.match(await res.text(), /Content Editor/);
+		});
 		await record('SvelteKit page data has exactly the public DTO in BOTH sinks', async () => {
 			const res = await admin.request.get(`${origin}/settings/__data.json`);
 			assert.equal(res.status(), 200);
