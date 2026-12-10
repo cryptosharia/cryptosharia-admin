@@ -167,12 +167,8 @@ export const handle: Handle = async ({ event, resolve }) => {
 		(Number(event.request.headers.get('content-length') ?? 0) > 512 * 1024 ||
 			event.request.headers.has('transfer-encoding'))
 	) {
-		// Discard a declared-length body without keeping it, so the client receives
-		// the 413 instead of a reset mid-upload. BODY_SIZE_LIMIT errors the stream
-		// above its cap; unbounded chunked bodies are not read at all.
-		if (!event.request.headers.has('transfer-encoding')) {
-			await event.request.body?.pipeTo(new WritableStream()).catch(() => {});
-		}
+		// Do not wait for an untrusted sender to finish a body we will reject.
+		// Closing the connection prevents unread bytes becoming a subsequent request.
 		return new Response('Payload Too Large', { status: 413, headers: { connection: 'close' } });
 	}
 
@@ -216,8 +212,8 @@ export const handle: Handle = async ({ event, resolve }) => {
 
 	const release = await acquireUploadSlot(event.request.signal);
 	if (!release) {
-		// Drain rather than cancel: cancelling destroys the socket before the reply.
-		await event.request.body?.pipeTo(new WritableStream()).catch(() => {});
+		// Do not drain: an overloaded or disconnected sender may never finish.
+		// The response closes this connection, so unread bytes cannot be reused.
 		// Readable by both `use:enhance` (type/error) and the editor upload (message).
 		return new Response(
 			JSON.stringify({

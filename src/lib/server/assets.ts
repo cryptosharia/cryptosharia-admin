@@ -16,10 +16,7 @@ export type UploadedAsset = {
 
 function isUploadedAsset(value: unknown): value is UploadedAsset {
 	return Boolean(
-		value &&
-			typeof value === 'object' &&
-			'id' in value &&
-			typeof value.id === 'string'
+		value && typeof value === 'object' && 'id' in value && typeof value.id === 'string'
 	);
 }
 
@@ -42,13 +39,17 @@ export async function uploadAsset(
 			Authorization: `Bearer ${accessToken}`,
 			'Api-Key': apiKey
 		},
-		body: formData
+		body: formData,
+		signal: AbortSignal.timeout(30_000)
 	});
 
 	const payload: unknown = await response.json().catch(() => null);
 	if (!response.ok) {
 		const message =
-			payload && typeof payload === 'object' && 'message' in payload && typeof payload.message === 'string'
+			payload &&
+			typeof payload === 'object' &&
+			'message' in payload &&
+			typeof payload.message === 'string'
 				? payload.message
 				: `Upload file gagal (${response.status}).`;
 		throw new Error(message);

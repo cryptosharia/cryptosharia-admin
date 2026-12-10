@@ -3,6 +3,19 @@ import { sveltekit } from '@sveltejs/kit/vite';
 import { defineConfig } from 'vite';
 
 export default defineConfig({
-	plugins: [tailwindcss(), sveltekit()],
+	// Toast UI ships DOMPurify inside its ESM bundle, so a dependency override
+	// alone does not update the sanitizer actually used by the editor. Fail the
+	// build if its expected sanitizer marker changes and needs review.
+	plugins: [{
+		name: 'p01-toast-sanitizer',
+		enforce: 'pre',
+		transform(code, id) {
+			if (!/[/\\]@toast-ui[/\\]editor[/\\]dist[/\\]esm[/\\]index\.js(?:\?.*)?$/.test(id)) return;
+			const original = 'var purify = createDOMPurify();';
+			if (code.split(original).length !== 2) throw new Error('Toast UI sanitizer bundle changed; review security patch');
+			return { code: `import p01DOMPurify from 'dompurify';\n${code.replace(original, 'var purify = p01DOMPurify;')}`, map: null };
+		}
+	}, tailwindcss(), sveltekit()],
+	optimizeDeps: { exclude: ['@toast-ui/editor'] },
 
 });

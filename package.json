@@ -12,7 +12,8 @@
 		"check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch",
 		"format": "prettier --write .",
 		"lint": "prettier --check . && eslint .",
-		"test:unit": "svelte-kit sync && tsc --project tests/tsconfig.unit.json && node --test tests/*.test.ts",
+		"test:unit": "svelte-kit sync && tsc --project tests/tsconfig.unit.json && node --test tests/*.test.ts tests/upload-body-timeout.test.mjs",
+		"test:editor-security": "node tests/editor-sanitizer-security.mjs",
 		"test:security": "node tests/security-serialization.mjs",
 		"test:smoke": "node tests/phase2-integration-smoke-test.mjs",
 		"test:integration:real": "node tests/real-neon-integration.mjs",
@@ -54,6 +55,7 @@
 		"bits-ui": "^2.15.5",
 		"class-variance-authority": "^0.7.1",
 		"clsx": "^2.1.1",
+		"dompurify": "^3.5.1",
 		"drizzle-zod": "^0.8.3",
 		"lucide-svelte": "^0.562.0",
 		"mode-watcher": "^1.1.0",
@@ -63,5 +65,10 @@
 		"svelte-sonner": "^1.1.0",
 		"tailwind-merge": "^3.4.0",
 		"zod": "^4.3.6"
+	},
+	"overrides": {
+		"@toast-ui/editor": {
+			"dompurify": "^3.5.1"
+		}
 	}
 }
