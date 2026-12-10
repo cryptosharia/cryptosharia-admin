@@ -70,6 +70,14 @@ try {
 	await once(rejected, 'close');
 	assert.match(rejectText, /^HTTP\/1\.1 413/);
 	console.log('PASS stalled anonymous body promptly rejected 413');
+	const oversizedForm = new FormData();
+	oversizedForm.set('image', new File([new Uint8Array(13 * 1024 * 1024)], 'oversized.png', { type: 'image/png' }));
+	const oversized = await fetch(`http://127.0.0.1:${adminPort}/api/imgbb`, {
+		method: 'POST', headers: { cookie: `access_token=${token}`, origin: `http://127.0.0.1:${adminPort}` }, body: oversizedForm
+	});
+	assert.equal(oversized.status, 413);
+	assert.match((await oversized.json()).message, /dipertahankan/);
+	console.log('PASS authenticated 13 MiB receives controlled JSON 413 without socket reset');
 	async function stalled() {
 		const s = net.connect(adminPort, '127.0.0.1');
 		await once(s, 'connect');
