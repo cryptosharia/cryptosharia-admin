@@ -23,7 +23,15 @@ export function limitRequestBodyTime(req, res, timeoutMs = 60_000) {
 			// Adapter-node forwards this error to the web Request body stream.
 			// Add a listener as a fallback for responses served before the adapter.
 			req.once('error', () => {});
-			req.destroy(new Error('Request body interrupted'));
+			// finish only means handed to the kernel, not received by the client.
+			// Immediate destroy() resets Linux sockets with unread inbound bytes,
+			// discarding the 413. Half-close writes first, keep the body paused,
+			// and cap the remaining lifetime without draining or buffering it.
+			req.pause();
+			req.socket.end();
+			const closeTimer = setTimeout(() => req.destroy(), 1_000);
+			closeTimer.unref();
+			req.socket.once('close', () => clearTimeout(closeTimer));
 		}
 	});
 	res.once('close', clear);
