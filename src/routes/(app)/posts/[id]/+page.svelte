@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
+	import { untrack } from 'svelte';
 	import {
 		ArrowLeft,
 		Save,
@@ -101,17 +102,21 @@
 	let editor: any;
 	let content = $state('');
 
+	// Reload the form only when the post itself is reloaded. `setMarkdown` emits a
+	// change event that writes `content`; tracked, that loops and reverts typing.
 	$effect(() => {
-		if (data.post) {
-			title = data.post.title || '';
-			slug = data.post.slug || '';
-			excerpt = data.post.excerpt || '';
-			selectedTags = data.post.tags?.map((t: any) => t.slug) ?? [];
-			content = data.post.content || '';
+		const post = data.post;
+		if (!post) return;
+		untrack(() => {
+			title = post.title || '';
+			slug = post.slug || '';
+			excerpt = post.excerpt || '';
+			selectedTags = post.tags?.map((t: any) => t.slug) ?? [];
+			content = post.content || '';
 			if (editor) {
 				editor.setMarkdown(content);
 			}
-		}
+		});
 	});
 
 	function toggleTag(tagSlug: string) {
