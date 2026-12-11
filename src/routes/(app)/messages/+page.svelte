@@ -1,10 +1,10 @@
 <script lang="ts">
 	import { MessageSquare, Mail, Clock, Search, ChevronLeft, ChevronRight } from 'lucide-svelte';
-	import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '$lib/components/ui/card';
-	import { Button } from '$lib/components/ui/button';
-	import { Input } from '$lib/components/ui/input';
+	import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '#lib/components/ui/card/index.js';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import { Input } from '#lib/components/ui/input/index.js';
 	import { goto } from '$app/navigation';
-	import { page } from '$app/stores';
+	import { page } from '$app/state';
 
 	let { data } = $props();
 
@@ -14,7 +14,7 @@
 
 	function handleSearch(e: Event) {
 		e.preventDefault();
-		const params = new URLSearchParams($page.url.searchParams);
+		const params = new URLSearchParams(page.url.search);
 		if (searchValue) {
 			params.set('search', searchValue);
 		} else {
@@ -25,7 +25,7 @@
 	}
 
 	function goToPage(p: number) {
-		const params = new URLSearchParams($page.url.searchParams);
+		const params = new URLSearchParams(page.url.search);
 		params.set('page', String(p));
 		goto(`?${params.toString()}`);
 	}

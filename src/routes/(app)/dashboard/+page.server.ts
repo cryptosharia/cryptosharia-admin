@@ -1,6 +1,6 @@
-import { createApiClient } from '$lib/api';
-import { getAdminStats, getAdminContent } from '$lib/server/academyClient';
-import { canManageAcademy } from '$lib/permissions';
+import { createApiClient } from '#lib/api.js';
+import { getAdminStats, getAdminContent } from '#lib/server/academyClient.js';
+import { canManageAcademy } from '#lib/permissions.js';
 import type { PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async ({ fetch, locals }) => {

@@ -12,9 +12,9 @@
 
 <div class="space-y-6 max-w-4xl">
 	<div class="flex items-center gap-2 text-xs text-muted-foreground">
-		<a href={resolve('/academy/overview')} class="hover:underline">Academy</a>
+		<a href={resolve('academy/overview')} class="hover:underline">Academy</a>
 		<ChevronRight class="h-3 w-3" />
-		<a href={resolve('/academy/courses')} class="hover:underline">Kurikulum</a>
+		<a href={resolve('academy/courses')} class="hover:underline">Kurikulum</a>
 		<ChevronRight class="h-3 w-3" />
 		<span class="text-foreground truncate">{item.title}</span>
 	</div>
@@ -29,7 +29,7 @@
 		</div>
 		<div class="flex items-center gap-2">
 			<a
-				href={resolve('/academy/courses')}
+				href={resolve('academy/courses')}
 				class="inline-flex items-center gap-1.5 rounded-md border border-border bg-card px-3 py-1.5 text-xs font-medium text-foreground hover:bg-muted transition-colors"
 			>
 				<ArrowLeft class="h-3.5 w-3.5" /> Kembali

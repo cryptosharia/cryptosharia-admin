@@ -1,5 +1,5 @@
 import { error } from '@sveltejs/kit';
-import { canManageCryptoassets } from '$lib/permissions';
+import { canManageCryptoassets } from '#lib/permissions.js';
 import type { LayoutServerLoad } from './$types';
 
 export const load: LayoutServerLoad = ({ locals }) => {

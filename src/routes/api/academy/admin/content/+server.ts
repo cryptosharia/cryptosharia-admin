@@ -1,8 +1,8 @@
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import { getAdminContent, createAdminContent } from '$lib/server/academyClient';
-import { requireAdminAcademyAuth } from '$lib/server/academyAuth';
-import { createContentSchema } from '$lib/server/academyValidation';
+import { getAdminContent, createAdminContent } from '#lib/server/academyClient.js';
+import { requireAdminAcademyAuth } from '#lib/server/academyAuth.js';
+import { createContentSchema } from '#lib/server/academyValidation.js';
 
 export const GET: RequestHandler = async ({ url, locals }) => {
 	const auth = requireAdminAcademyAuth(locals);

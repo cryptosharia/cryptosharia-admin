@@ -1,7 +1,7 @@
-import { createApiClient } from '$lib/api';
-import { loadAllTags } from '$lib/server/tags';
+import { createApiClient } from '#lib/api.js';
+import { loadAllTags } from '#lib/server/tags.js';
 import { fail } from '@sveltejs/kit';
-import { paginationFromResponse } from '$lib/pagination';
+import { paginationFromResponse } from '#lib/pagination.js';
 import type { Actions, PageServerLoad } from './$types';
 
 const statusValues = ['draft', 'published', 'archived'] as const;

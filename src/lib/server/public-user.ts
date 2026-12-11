@@ -1,4 +1,4 @@
-import type { PublicUserDTO } from '$lib/types/public-user';
+import type { PublicUserDTO } from '#lib/types/public-user.js';
 
 /** Keep server credentials out of load data, including future fields in Locals. */
 export function toPublicUser(user: App.Locals['user']): PublicUserDTO | undefined {

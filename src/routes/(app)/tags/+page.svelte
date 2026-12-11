@@ -9,10 +9,10 @@
 		ArrowUpDown,
 		SlidersHorizontal
 	} from 'lucide-svelte';
-	import { Button } from '$lib/components/ui/button';
-	import { Input } from '$lib/components/ui/input';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import { Input } from '#lib/components/ui/input/index.js';
 	import { goto } from '$app/navigation';
-	import { page } from '$app/stores';
+	import { page } from '$app/state';
 	import { enhance } from '$app/forms';
 	import { toast } from 'svelte-sonner';
 
@@ -29,7 +29,7 @@
 
 	function handleSearch(e: Event) {
 		e.preventDefault();
-		const params = new URLSearchParams($page.url.searchParams);
+		const params = new URLSearchParams(page.url.search);
 		if (searchValue) {
 			params.set('search', searchValue);
 		} else {
@@ -40,13 +40,13 @@
 	}
 
 	function goToPage(p: number) {
-		const params = new URLSearchParams($page.url.searchParams);
+		const params = new URLSearchParams(page.url.search);
 		params.set('page', String(p));
 		goto(`?${params.toString()}`);
 	}
 
 	function applyFilters() {
-		const params = new URLSearchParams($page.url.searchParams);
+		const params = new URLSearchParams(page.url.search);
 		for (const [key, value] of Object.entries({ section: sectionFilter })) {
 			if (value) params.set(key, value);
 			else params.delete(key);
@@ -56,7 +56,7 @@
 	}
 
 	function sortBy(column: 'name' | 'slug' | 'description') {
-		const params = new URLSearchParams($page.url.searchParams);
+		const params = new URLSearchParams(page.url.search);
 		const isCurrentColumn = params.get('sort') === column;
 		params.set('sort', column);
 		params.set('direction', isCurrentColumn && params.get('direction') === 'asc' ? 'desc' : 'asc');

@@ -2,8 +2,8 @@
 	import type { PageProps } from './$types';
 	import { enhance } from '$app/forms';
 	import { Loader2, ArrowRight, CheckCircle2, ArrowLeft } from 'lucide-svelte';
-	import { Button } from '$lib/components/ui/button';
-	import { Input } from '$lib/components/ui/input';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import { Input } from '#lib/components/ui/input/index.js';
 
 	let { form }: PageProps = $props();
 	let loading = $state(false);

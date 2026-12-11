@@ -1,7 +1,7 @@
 import { fail, redirect, type Cookies } from '@sveltejs/kit';
-import { createApiClient } from '$lib/api';
-import { ADMIN_ROLES, getRolePermissions } from '$lib/permissions';
-import { getOtpRequestOutcome } from '$lib/server/otpRequestOutcome';
+import { createApiClient } from '#lib/api.js';
+import { ADMIN_ROLES, getRolePermissions } from '#lib/permissions.js';
+import { getOtpRequestOutcome } from '#lib/server/otpRequestOutcome.js';
 import type { Actions } from './$types';
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;

@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
 	import { goto } from '$app/navigation';
-	import { page } from '$app/stores';
+	import { page } from '$app/state';
 	import {
 		FileText,
 		Plus,
@@ -15,11 +15,11 @@
 		ArrowUpDown,
 		SlidersHorizontal
 	} from 'lucide-svelte';
-	import { Button } from "$lib/components/ui/button";
-	import { Input } from "$lib/components/ui/input";
-	import { Badge } from "$lib/components/ui/badge";
-	import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "$lib/components/ui/card";
-	import * as Table from "$lib/components/ui/table";
+	import { Button } from "#lib/components/ui/button/index.js";
+	import { Input } from "#lib/components/ui/input/index.js";
+	import { Badge } from "#lib/components/ui/badge/index.js";
+	import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "#lib/components/ui/card/index.js";
+	import * as Table from "#lib/components/ui/table/index.js";
 
 	let { data } = $props();
 
@@ -37,7 +37,7 @@
 
 	function handleSearch(e: Event) {
 		e.preventDefault();
-		const params = new URLSearchParams($page.url.searchParams);
+		const params = new URLSearchParams(page.url.search);
 		if (searchValue) {
 			params.set('search', searchValue);
 		} else {
@@ -48,13 +48,13 @@
 	}
 
 	function goToPage(p: number) {
-		const params = new URLSearchParams($page.url.searchParams);
+		const params = new URLSearchParams(page.url.search);
 		params.set('page', String(p));
 		goto(`?${params.toString()}`);
 	}
 
 	function applyFilters() {
-		const params = new URLSearchParams($page.url.searchParams);
+		const params = new URLSearchParams(page.url.search);
 		for (const [key, value] of Object.entries({
 			status: statusFilter,
 			section: sectionFilter,
@@ -69,7 +69,7 @@
 	}
 
 	function sortBy(column: 'title' | 'status' | 'section' | 'tags' | 'publishedAt') {
-		const params = new URLSearchParams($page.url.searchParams);
+		const params = new URLSearchParams(page.url.search);
 		const isCurrentColumn = params.get('sort') === column;
 		params.set('sort', column);
 		params.set('direction', isCurrentColumn && params.get('direction') === 'asc' ? 'desc' : 'asc');
@@ -89,8 +89,8 @@
 			}
 
 			publishingPostId = post.id;
-			return async ({ update }: { update: (options?: { reset?: boolean; invalidateAll?: boolean }) => Promise<void> }) => {
-				await update({ reset: false, invalidateAll: true });
+			return async ({ update }: { update: (options?: { reset?: boolean; refreshAll?: boolean }) => Promise<void> }) => {
+				await update({ reset: false, refreshAll: true });
 				publishingPostId = null;
 			};
 		};

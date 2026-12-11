@@ -1,6 +1,6 @@
 import type { PageServerLoad } from './$types';
-import { getAdminContent, getAdminScopes } from '$lib/server/academyClient';
-import { canReviewAcademy, canPublishAcademy, canManageAcademy } from '$lib/permissions';
+import { getAdminContent, getAdminScopes } from '#lib/server/academyClient.js';
+import { canReviewAcademy, canPublishAcademy, canManageAcademy } from '#lib/permissions.js';
 
 export const load: PageServerLoad = async ({ locals, url, parent }) => {
 	await parent();

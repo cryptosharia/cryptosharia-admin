@@ -1,4 +1,4 @@
-import { createApiClient } from '$lib/api';
+import { createApiClient } from '#lib/api.js';
 import { _ROLES } from '../[id]/+page.server';
 import { fail, redirect } from '@sveltejs/kit';
 import type { Actions, PageServerLoad } from './$types';

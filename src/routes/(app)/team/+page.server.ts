@@ -1,11 +1,10 @@
 import { fail } from '@sveltejs/kit';
 import type { Actions, PageServerLoad } from './$types';
-import { API_BASE_URL } from '$lib/api';
-import { env as privateEnv } from '$env/dynamic/private';
+import { API_BASE_URL } from '#lib/api.js';
+import { CS_API_KEY } from '$app/env/private';
 
 export const load: PageServerLoad = async ({ fetch, locals, url }) => {
 	const apiUrl = API_BASE_URL;
-	const CS_API_KEY = privateEnv.CS_API_KEY;
 	const search = url.searchParams.get('search') || '';
 	const page = Number(url.searchParams.get('page') || '1');
 
@@ -67,7 +66,7 @@ export const actions = {
 		}
 
 		const apiUrl = API_BASE_URL;
-		const apiKey = privateEnv.CS_API_KEY;
+		const apiKey = CS_API_KEY;
 		try {
 			const res = await fetch(`${apiUrl}/team-members/${id}`, {
 				method: 'DELETE',
@@ -99,7 +98,7 @@ export const actions = {
 		}
 
 		const apiUrl = API_BASE_URL;
-		const apiKey = privateEnv.CS_API_KEY;
+		const apiKey = CS_API_KEY;
 		try {
 			const res = await fetch(`${apiUrl}/team-members/${id}`, {
 				method: 'PATCH',

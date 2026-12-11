@@ -1,20 +1,20 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
-	import type { SubmitFunction } from '@sveltejs/kit';
+	import type { SubmitFunction } from '$app/forms';
 	import { Trash2, Save, ArrowLeft, CheckCircle2, ImageIcon, LoaderCircle } from 'lucide-svelte';
-	import { Button } from '$lib/components/ui/button';
-	import { Input } from '$lib/components/ui/input';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import { Input } from '#lib/components/ui/input/index.js';
 	import {
 		Card,
 		CardContent,
 		CardHeader,
 		CardTitle,
 		CardDescription
-	} from '$lib/components/ui/card';
-	import { Separator } from '$lib/components/ui/separator';
-	import { Textarea } from '$lib/components/ui/textarea';
-	import TagSelector from '$lib/components/TagSelector.svelte';
-	import ImageUpload from '$lib/components/ImageUpload.svelte';
+	} from '#lib/components/ui/card/index.js';
+	import { Separator } from '#lib/components/ui/separator/index.js';
+	import { Textarea } from '#lib/components/ui/textarea/index.js';
+	import TagSelector from '#lib/components/TagSelector.svelte';
+	import ImageUpload from '#lib/components/ImageUpload.svelte';
 
 	let { data, form } = $props();
 	let token = $derived(data.token);

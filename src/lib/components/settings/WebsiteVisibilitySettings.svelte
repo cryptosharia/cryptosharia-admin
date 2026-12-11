@@ -1,14 +1,14 @@
 <script lang="ts">
 	import { CheckCircle2, Eye, LoaderCircle, RotateCcw, Save } from 'lucide-svelte';
-	import { Button } from '$lib/components/ui/button';
+	import { Button } from '#lib/components/ui/button/index.js';
 	import {
 		Card,
 		CardContent,
 		CardDescription,
 		CardHeader,
 		CardTitle
-	} from '$lib/components/ui/card';
-	import type { AcademyVisibilitySettings } from '$lib/server/websiteSettings';
+	} from '#lib/components/ui/card/index.js';
+	import type { AcademyVisibilitySettings } from '#lib/server/websiteSettings.js';
 	import { untrack } from 'svelte';
 
 	let {

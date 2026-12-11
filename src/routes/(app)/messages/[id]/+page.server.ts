@@ -1,4 +1,4 @@
-import { createApiClient } from '$lib/api';
+import { createApiClient } from '#lib/api.js';
 import { error } from '@sveltejs/kit';
 
 export const load = async ({

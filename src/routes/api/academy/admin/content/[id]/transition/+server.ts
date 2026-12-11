@@ -1,9 +1,9 @@
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import { transitionAdminContent } from '$lib/server/academyClient';
-import { requireAdminAcademyAuth } from '$lib/server/academyAuth';
-import { contentTransitionSchema } from '$lib/server/academyValidation';
-import { canReviewAcademy, canPublishAcademy } from '$lib/permissions';
+import { transitionAdminContent } from '#lib/server/academyClient.js';
+import { requireAdminAcademyAuth } from '#lib/server/academyAuth.js';
+import { contentTransitionSchema } from '#lib/server/academyValidation.js';
+import { canReviewAcademy, canPublishAcademy } from '#lib/permissions.js';
 
 export const POST: RequestHandler = async ({ params, request, locals }) => {
 	const auth = requireAdminAcademyAuth(locals);

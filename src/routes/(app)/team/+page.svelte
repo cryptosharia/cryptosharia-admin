@@ -1,11 +1,11 @@
 <script lang="ts">
 	import { Plus, UsersRound, Search, Edit, Trash2, CheckCircle2, XCircle, ArrowUpDown } from 'lucide-svelte';
-	import { Button } from '$lib/components/ui/button';
-	import { resolveTeamImageUrl } from '$lib/team-image';
-	import { Input } from '$lib/components/ui/input';
-	import { Badge } from '$lib/components/ui/badge';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import { resolveTeamImageUrl } from '#lib/team-image.js';
+	import { Input } from '#lib/components/ui/input/index.js';
+	import { Badge } from '#lib/components/ui/badge/index.js';
 	import { goto } from '$app/navigation';
-	import { page } from '$app/stores';
+	import { page } from '$app/state';
 	import { enhance } from '$app/forms';
 	import { toast } from 'svelte-sonner';
 
@@ -21,7 +21,7 @@
 
 	function handleSearch(e: Event) {
 		e.preventDefault();
-		const params = new URLSearchParams($page.url.searchParams);
+		const params = new URLSearchParams(page.url.search);
 		if (searchValue) {
 			params.set('search', searchValue);
 		} else {

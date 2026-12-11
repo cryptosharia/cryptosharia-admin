@@ -1,8 +1,8 @@
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import { updateAdminScope } from '$lib/server/academyClient';
-import { requireAdminAcademyAuth } from '$lib/server/academyAuth';
-import { updateScopeSchema } from '$lib/server/academyValidation';
+import { updateAdminScope } from '#lib/server/academyClient.js';
+import { requireAdminAcademyAuth } from '#lib/server/academyAuth.js';
+import { updateScopeSchema } from '#lib/server/academyValidation.js';
 
 export const PUT: RequestHandler = async ({ params, request, locals }) => {
 	const auth = requireAdminAcademyAuth(locals);

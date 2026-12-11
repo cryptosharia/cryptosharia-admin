@@ -28,10 +28,10 @@
 		});
 	});
 	
-	import { navigating } from '$app/stores';
+	import { navigating } from '$app/state';
 	
 	$effect(() => {
-		if ($navigating) {
+		if (navigating.to) {
 			NProgress.start();
 		} else {
 			NProgress.done();

@@ -1,6 +1,6 @@
 <script lang="ts">
 	import type { HTMLThAttributes } from "svelte/elements";
-	import { cn } from "$lib/utils";
+	import { cn } from "#lib/utils.js";
 
 	let { class: className, children, ...props }: HTMLThAttributes = $props();
 </script>

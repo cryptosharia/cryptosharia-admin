@@ -1,5 +1,5 @@
-import { createApiClient } from '$lib/api';
-import { uploadAsset } from '$lib/server/assets';
+import { createApiClient } from '#lib/api.js';
+import { uploadAsset } from '#lib/server/assets.js';
 import { error, fail } from '@sveltejs/kit';
 import type { PageServerLoad, Actions } from './$types';
 

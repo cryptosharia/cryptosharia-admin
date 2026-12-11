@@ -22,7 +22,7 @@
 		UserCheck
 	} from 'lucide-svelte';
 	import { untrack } from 'svelte';
-	import type { AdminContentDto } from '$lib/academyDtos';
+	import type { AdminContentDto } from '#lib/academyDtos.js';
 
 	let { data } = $props();
 
@@ -185,7 +185,7 @@
 	<div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
 		<div>
 			<div class="flex items-center gap-2 text-xs text-muted-foreground mb-1">
-				<a href={resolve('/academy/overview')} class="hover:underline">Academy</a>
+				<a href={resolve('academy/overview')} class="hover:underline">Academy</a>
 				<ChevronRight class="h-3 w-3" />
 				<span class="text-foreground">Editorial & Review</span>
 			</div>
@@ -378,7 +378,7 @@
 					<div class="flex flex-wrap items-center gap-2 shrink-0 md:self-center border-t md:border-t-0 pt-3 md:pt-0 border-border">
 						<!-- Link to Content Detail / Tree -->
 						<a
-							href={resolve('/academy/courses')}
+							href={resolve('academy/courses')}
 							class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-border text-xs font-medium text-foreground hover:bg-muted transition-colors"
 							title="Buka di Curriculum Tree"
 						>

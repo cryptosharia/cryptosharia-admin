@@ -22,13 +22,13 @@
 		</div>
 		<div class="flex items-center gap-2">
 			<a
-				href={resolve('/academy/courses')}
+				href={resolve('academy/courses')}
 				class="inline-flex items-center justify-center rounded-md bg-orange-500 px-4 py-2 text-sm font-medium text-white shadow hover:bg-orange-600 transition-colors"
 			>
 				Kurikulum & Materi
 			</a>
 			<a
-				href={resolve('/academy/editorial')}
+				href={resolve('academy/editorial')}
 				class="inline-flex items-center justify-center rounded-md border border-border bg-card px-4 py-2 text-sm font-medium text-foreground hover:bg-muted transition-colors"
 			>
 				Antrean Editorial
@@ -117,28 +117,28 @@
 		<h2 class="text-lg font-semibold text-foreground mb-4">Modul Manajemen Academy</h2>
 		<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
 			<a
-				href={resolve('/academy/courses')}
+				href={resolve('academy/courses')}
 				class="flex flex-col p-4 rounded-lg border border-border hover:border-orange-500/50 hover:bg-orange-500/5 transition-all"
 			>
 				<span class="font-semibold text-foreground">Kurikulum & Materi</span>
 				<span class="text-xs text-muted-foreground mt-1">Kelola hierarki Subject, Level, Chapter, dan Lesson</span>
 			</a>
 			<a
-				href={resolve('/academy/editorial')}
+				href={resolve('academy/editorial')}
 				class="flex flex-col p-4 rounded-lg border border-border hover:border-orange-500/50 hover:bg-orange-500/5 transition-all"
 			>
 				<span class="font-semibold text-foreground">Editorial & Review</span>
 				<span class="text-xs text-muted-foreground mt-1">Review syariah dan penerbitan materi ke live LMS</span>
 			</a>
 			<a
-				href={resolve('/academy/scopes')}
+				href={resolve('academy/scopes')}
 				class="flex flex-col p-4 rounded-lg border border-border hover:border-orange-500/50 hover:bg-orange-500/5 transition-all"
 			>
 				<span class="font-semibold text-foreground">Scopes / Entitlements</span>
 				<span class="text-xs text-muted-foreground mt-1">Kelola tingkatan akses (free, pro, premium, VIP)</span>
 			</a>
 			<a
-				href={resolve('/academy/grants')}
+				href={resolve('academy/grants')}
 				class="flex flex-col p-4 rounded-lg border border-border hover:border-orange-500/50 hover:bg-orange-500/5 transition-all"
 			>
 				<span class="font-semibold text-foreground">Grants Peserta</span>

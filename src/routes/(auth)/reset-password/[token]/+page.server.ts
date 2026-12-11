@@ -1,5 +1,5 @@
 import { fail } from '@sveltejs/kit';
-import { createApiClient } from '$lib/api';
+import { createApiClient } from '#lib/api.js';
 import type { Actions, PageServerLoad } from './$types';
 
 export const load: PageServerLoad = ({ setHeaders }) => {

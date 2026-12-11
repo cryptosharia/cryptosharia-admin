@@ -1,17 +1,17 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import { enhance } from '$app/forms';
-	import { page } from '$app/stores';
+	import { page } from '$app/state';
 	import { ArrowRight, Eye, EyeOff, Loader2 } from 'lucide-svelte';
-	import { Button } from '$lib/components/ui/button';
-	import { Input } from '$lib/components/ui/input';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import { Input } from '#lib/components/ui/input/index.js';
 
 	let { form } = $props();
 	let loading = $state(false);
 	let method = $state<'password' | 'otp'>('password');
 	let showPassword = $state(false);
 
-	const isPending = $derived($page.url.searchParams.get('pending') === 'true');
+	const isPending = $derived(page.url.searchParams.get('pending') === 'true');
 
 	$effect(() => {
 		if (form?.otpRequested) method = 'otp';
@@ -106,7 +106,7 @@
 				<input
 					type="hidden"
 					name="redirect"
-					value={form?.redirect ?? $page.url.searchParams.get('redirect') ?? ''}
+					value={form?.redirect ?? page.url.searchParams.get('redirect') ?? ''}
 				/>
 			</div>
 			<div class="space-y-2">
@@ -133,7 +133,7 @@
 				</div>
 				<div class="text-right">
 					<a
-						href={resolve('/reset-password')}
+						href={resolve('reset-password')}
 						class="text-sm text-primary underline-offset-4 hover:underline"
 					>
 						Lupa kata sandi?
@@ -175,7 +175,7 @@
 				<input
 					type="hidden"
 					name="redirect"
-					value={form?.redirect ?? $page.url.searchParams.get('redirect') ?? ''}
+					value={form?.redirect ?? page.url.searchParams.get('redirect') ?? ''}
 				/>
 			</div>
 			<Button type="submit" disabled={loading} class="h-12 w-full gap-2 text-base font-bold">
@@ -202,7 +202,7 @@
 				<input
 					type="hidden"
 					name="redirect"
-					value={form?.redirect ?? $page.url.searchParams.get('redirect') ?? ''}
+					value={form?.redirect ?? page.url.searchParams.get('redirect') ?? ''}
 				/>
 				<div class="space-y-2">
 					<label for="code" class="text-sm leading-none font-medium">Kode OTP</label>

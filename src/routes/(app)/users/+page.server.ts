@@ -1,4 +1,4 @@
-import { createApiClient } from '$lib/api';
+import { createApiClient } from '#lib/api.js';
 import type { PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async ({ fetch, locals, url }) => {

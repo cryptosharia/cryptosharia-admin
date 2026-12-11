@@ -1,5 +1,5 @@
 import type { PageServerLoad } from './$types';
-import { getAdminContentById } from '$lib/server/academyClient';
+import { getAdminContentById } from '#lib/server/academyClient.js';
 import { error } from '@sveltejs/kit';
 
 export const load: PageServerLoad = async ({ params, locals, parent }) => {

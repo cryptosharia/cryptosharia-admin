@@ -1,12 +1,12 @@
 <script lang="ts">
 	import '../layout.css';
-	import AppSidebar from '$lib/components/app-sidebar.svelte';
+	import AppSidebar from '#lib/components/app-sidebar.svelte';
 	import { Menu, X, LayoutDashboard, BookOpen, CheckSquare, Layers } from 'lucide-svelte';
-	import { page } from '$app/stores';
+	import { page } from '$app/state';
 	import { beforeNavigate, afterNavigate } from '$app/navigation';
 	import { onMount } from 'svelte';
 	import { resolve } from '$app/paths';
-	import { canManageAcademy } from '$lib/permissions';
+	import { canManageAcademy } from '#lib/permissions.js';
 	
 	let { children, data } = $props();
 
@@ -32,7 +32,7 @@
 	});
 
 	$effect(() => {
-		$page.url.pathname;
+		page.url.pathname;
 		sidebarOpen = false;
 	});
 
@@ -64,7 +64,7 @@
 	>
 		<!-- Mobile top header -->
 		<header class="md:hidden sticky top-0 z-30 flex items-center justify-between px-4 py-3 border-b border-border bg-card/95 backdrop-blur-md">
-			<a href={resolve('/dashboard')} class="flex items-center gap-2 font-bold text-base text-foreground">
+			<a href={resolve('dashboard')} class="flex items-center gap-2 font-bold text-base text-foreground">
 				<div class="flex h-7 w-7 items-center justify-center rounded-lg bg-orange-500/10 border border-orange-500/20">
 					<img src="/logo.png" alt="CryptoSharia" class="h-4 w-4 object-contain" />
 				</div>
@@ -91,8 +91,8 @@
 		<!-- Mobile Bottom Navigation Bar -->
 		<nav class="md:hidden fixed bottom-0 left-0 right-0 z-30 flex items-center justify-around border-t border-border bg-card/95 backdrop-blur-md px-2 py-1.5 pb-[max(0.375rem,env(safe-area-inset-bottom))] shadow-lg">
 			<a
-				href={resolve('/dashboard')}
-				class="flex flex-col items-center justify-center min-w-[56px] min-h-[44px] py-1 px-2 rounded-lg text-[10px] font-medium transition-colors {$page.url.pathname === '/dashboard' ? 'text-orange-500 font-bold' : 'text-muted-foreground hover:text-foreground'}"
+				href={resolve('dashboard')}
+				class="flex flex-col items-center justify-center min-w-[56px] min-h-[44px] py-1 px-2 rounded-lg text-[10px] font-medium transition-colors {page.url.pathname === '/dashboard' ? 'text-orange-500 font-bold' : 'text-muted-foreground hover:text-foreground'}"
 			>
 				<LayoutDashboard class="h-4 w-4 mb-0.5" />
 				<span>Beranda</span>
@@ -100,24 +100,24 @@
 
 			{#if canAcademy}
 				<a
-					href={resolve('/academy/courses')}
-					class="flex flex-col items-center justify-center min-w-[56px] min-h-[44px] py-1 px-2 rounded-lg text-[10px] font-medium transition-colors {$page.url.pathname.startsWith('/academy/courses') ? 'text-orange-500 font-bold' : 'text-muted-foreground hover:text-foreground'}"
+					href={resolve('academy/courses')}
+					class="flex flex-col items-center justify-center min-w-[56px] min-h-[44px] py-1 px-2 rounded-lg text-[10px] font-medium transition-colors {page.url.pathname.startsWith('/academy/courses') ? 'text-orange-500 font-bold' : 'text-muted-foreground hover:text-foreground'}"
 				>
 					<BookOpen class="h-4 w-4 mb-0.5" />
 					<span>Kurikulum</span>
 				</a>
 
 				<a
-					href={resolve('/academy/editorial')}
-					class="flex flex-col items-center justify-center min-w-[56px] min-h-[44px] py-1 px-2 rounded-lg text-[10px] font-medium transition-colors {$page.url.pathname.startsWith('/academy/editorial') ? 'text-orange-500 font-bold' : 'text-muted-foreground hover:text-foreground'}"
+					href={resolve('academy/editorial')}
+					class="flex flex-col items-center justify-center min-w-[56px] min-h-[44px] py-1 px-2 rounded-lg text-[10px] font-medium transition-colors {page.url.pathname.startsWith('/academy/editorial') ? 'text-orange-500 font-bold' : 'text-muted-foreground hover:text-foreground'}"
 				>
 					<CheckSquare class="h-4 w-4 mb-0.5" />
 					<span>Review</span>
 				</a>
 
 				<a
-					href={resolve('/academy/scopes')}
-					class="flex flex-col items-center justify-center min-w-[56px] min-h-[44px] py-1 px-2 rounded-lg text-[10px] font-medium transition-colors {$page.url.pathname.startsWith('/academy/scopes') ? 'text-orange-500 font-bold' : 'text-muted-foreground hover:text-foreground'}"
+					href={resolve('academy/scopes')}
+					class="flex flex-col items-center justify-center min-w-[56px] min-h-[44px] py-1 px-2 rounded-lg text-[10px] font-medium transition-colors {page.url.pathname.startsWith('/academy/scopes') ? 'text-orange-500 font-bold' : 'text-muted-foreground hover:text-foreground'}"
 				>
 					<Layers class="h-4 w-4 mb-0.5" />
 					<span>Scope</span>

@@ -1,10 +1,10 @@
 import { error, json } from '@sveltejs/kit';
-import { createApiClient } from '$lib/api';
+import { createApiClient } from '#lib/api.js';
 import {
 	EDITOR_IMAGE_MAX_BYTES,
 	imageProblem,
 	REQUEST_TOO_LARGE_MESSAGE
-} from '$lib/upload-limits';
+} from '#lib/upload-limits.js';
 import type { RequestHandler } from './$types';
 
 export const POST: RequestHandler = async ({ request, locals }) => {

@@ -1,6 +1,6 @@
-import { createApiClient } from '$lib/api';
+import { createApiClient } from '#lib/api.js';
 import { fail } from '@sveltejs/kit';
-import { paginationFromResponse } from '$lib/pagination';
+import { paginationFromResponse } from '#lib/pagination.js';
 import type { Actions } from './$types';
 import type { PageServerLoad } from './$types';
 

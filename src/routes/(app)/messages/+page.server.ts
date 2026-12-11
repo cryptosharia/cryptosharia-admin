@@ -1,5 +1,5 @@
-import { createApiClient } from '$lib/api';
-import { paginationFromResponse } from '$lib/pagination';
+import { createApiClient } from '#lib/api.js';
+import { paginationFromResponse } from '#lib/pagination.js';
 
 export const load = async ({
 	fetch,

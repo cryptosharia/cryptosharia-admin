@@ -20,7 +20,7 @@
 		Clock
 	} from 'lucide-svelte';
 	import { untrack } from 'svelte';
-	import type { AdminGrantDto, ScopeDto } from '$lib/academyDtos';
+	import type { AdminGrantDto, ScopeDto } from '#lib/academyDtos.js';
 
 	interface StudentResult {
 		id: string;
@@ -384,7 +384,7 @@
 	<div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
 		<div>
 			<div class="flex items-center gap-2 text-xs text-muted-foreground mb-1">
-				<a href={resolve('/academy/overview')} class="hover:underline">Academy</a>
+				<a href={resolve('academy/overview')} class="hover:underline">Academy</a>
 				<ChevronRight class="h-3 w-3" />
 				<span class="text-foreground">Learning Grants</span>
 			</div>

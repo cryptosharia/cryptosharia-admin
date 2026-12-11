@@ -3,4 +3,4 @@
 import { server } from './build/index.js';
 import { limitRequestBodyTime } from './body-timeout.mjs';
 
-server.server.on('request', (req, res) => limitRequestBodyTime(req, res));
+server.on('request', (req, res) => limitRequestBodyTime(req, res));

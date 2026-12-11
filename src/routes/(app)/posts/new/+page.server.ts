@@ -1,7 +1,7 @@
-import { createApiClient } from '$lib/api';
-import { uploadAsset } from '$lib/server/assets';
-import { loadAllTags } from '$lib/server/tags';
-import { articleProblem, REQUEST_TOO_LARGE_MESSAGE } from '$lib/upload-limits';
+import { createApiClient } from '#lib/api.js';
+import { uploadAsset } from '#lib/server/assets.js';
+import { loadAllTags } from '#lib/server/tags.js';
+import { articleProblem, REQUEST_TOO_LARGE_MESSAGE } from '#lib/upload-limits.js';
 import { fail, redirect } from '@sveltejs/kit';
 import type { Actions, PageServerLoad } from './$types';
 

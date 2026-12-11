@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { page } from '$app/stores';
+	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
 	import {
 		LayoutDashboard,
@@ -18,10 +18,10 @@
 		KeyRound,
 		Settings
 	} from 'lucide-svelte';
-	import { cn } from '$lib/utils';
-	import LogoutButton from '$lib/components/LogoutButton.svelte';
-	import ThemeToggle from '$lib/components/theme-toggle.svelte';
-	import { canManageCryptoassets, canManageAcademy } from '$lib/permissions';
+	import { cn } from '#lib/utils.js';
+	import LogoutButton from '#lib/components/LogoutButton.svelte';
+	import ThemeToggle from '#lib/components/theme-toggle.svelte';
+	import { canManageCryptoassets, canManageAcademy } from '#lib/permissions.js';
 
 	let { user, collapsed = $bindable(false), class: className } = $props();
 
@@ -117,7 +117,7 @@
 	<div class="relative flex h-16 shrink-0 items-center border-b border-sidebar-border px-3">
 		{#if !collapsed}
 			<a
-				href={resolve('/dashboard')}
+				href={resolve('dashboard')}
 				class="flex items-center gap-2.5 overflow-hidden text-base font-bold transition-opacity hover:opacity-85"
 			>
 				<div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-orange-500/10 border border-orange-500/20">
@@ -130,7 +130,7 @@
 			</a>
 		{:else}
 			<a
-				href={resolve('/dashboard')}
+				href={resolve('dashboard')}
 				class="flex w-full items-center justify-center transition-opacity hover:opacity-85"
 			>
 				<div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-orange-500/10 border border-orange-500/20">
@@ -170,7 +170,7 @@
 						{/if}
 
 						{#each activeItems as item (item.href)}
-							{@const active = $page.url.pathname === item.href || ($page.url.pathname.startsWith(item.href + '/') && item.href !== '/dashboard')}
+							{@const active = page.url.pathname === item.href || (page.url.pathname.startsWith(item.href + '/') && item.href !== '/dashboard')}
 							<a
 								href={resolve(item.href as any)}
 								title={collapsed ? item.label : undefined}

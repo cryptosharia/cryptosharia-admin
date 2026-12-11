@@ -1,9 +1,13 @@
 <script lang="ts">
-	let { active, progress, label } = $props<{
+	let {
+		active,
+		progress,
+		label
+	}: {
 		active: boolean;
 		progress: number;
 		label: string;
-	}>();
+	} = $props();
 </script>
 
 {#if active}

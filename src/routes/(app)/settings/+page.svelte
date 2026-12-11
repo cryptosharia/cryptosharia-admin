@@ -1,12 +1,12 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
-	import { page } from '$app/stores';
+	import { page } from '$app/state';
 	import { Save, Globe, Shield, Bell, CheckCircle2, Eye } from 'lucide-svelte';
-	import { Button } from "$lib/components/ui/button";
-	import { Input } from "$lib/components/ui/input";
-	import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "$lib/components/ui/card";
-	import { cn } from "$lib/utils";
-	import WebsiteVisibilitySettings from '$lib/components/settings/WebsiteVisibilitySettings.svelte';
+	import { Button } from "#lib/components/ui/button/index.js";
+	import { Input } from "#lib/components/ui/input/index.js";
+	import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "#lib/components/ui/card/index.js";
+	import { cn } from "#lib/utils.js";
+	import WebsiteVisibilitySettings from '#lib/components/settings/WebsiteVisibilitySettings.svelte';
 
 	let { data, form } = $props();
 
@@ -22,7 +22,7 @@
 	);
 
 	// Use query parameter to manage active section
-	let activeSection = $derived($page.url.searchParams.get('tab') || 'general');
+	let activeSection = $derived(page.url.searchParams.get('tab') || 'general');
 </script>
 
 <div class="space-y-6">

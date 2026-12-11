@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
 	import { Loader2, CheckCircle2, XCircle, MailCheck } from 'lucide-svelte';
-	import { Button } from '$lib/components/ui/button';
+	import { Button } from '#lib/components/ui/button/index.js';
 
 	let { data, form }: { data: any; form: any } = $props();
 	let loading = $state(false);

@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { ArrowLeft, Mail, Clock, Calendar, User, MessageSquare, Reply } from 'lucide-svelte';
-	import { Button } from '$lib/components/ui/button';
-	import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '$lib/components/ui/card';
-	import { Separator } from '$lib/components/ui/separator';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '#lib/components/ui/card/index.js';
+	import { Separator } from '#lib/components/ui/separator/index.js';
 
 	let { data } = $props();
 	let msg = $derived(data.message);

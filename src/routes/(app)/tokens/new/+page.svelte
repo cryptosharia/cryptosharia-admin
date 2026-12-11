@@ -1,19 +1,19 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
-	import { Button } from '$lib/components/ui/button';
-	import { Input } from '$lib/components/ui/input';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import { Input } from '#lib/components/ui/input/index.js';
 	import {
 		Card,
 		CardContent,
 		CardHeader,
 		CardTitle,
 		CardDescription
-	} from '$lib/components/ui/card';
-	import { Separator } from '$lib/components/ui/separator';
-	import { Textarea } from '$lib/components/ui/textarea';
+	} from '#lib/components/ui/card/index.js';
+	import { Separator } from '#lib/components/ui/separator/index.js';
+	import { Textarea } from '#lib/components/ui/textarea/index.js';
 	import { ArrowLeft, Plus, ImageIcon, Save } from 'lucide-svelte';
-	import TagSelector from '$lib/components/TagSelector.svelte';
-	import ImageUpload from '$lib/components/ImageUpload.svelte';
+	import TagSelector from '#lib/components/TagSelector.svelte';
+	import ImageUpload from '#lib/components/ImageUpload.svelte';
 
 	let { data, form } = $props();
 

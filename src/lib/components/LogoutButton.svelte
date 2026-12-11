@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
 	import { LogOut, Loader2 } from 'lucide-svelte';
-	import { Button } from "$lib/components/ui/button";
+	import { Button } from "#lib/components/ui/button/index.js";
 
 	let isLoggingOut = $state(false);
 </script>

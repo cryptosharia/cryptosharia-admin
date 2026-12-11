@@ -1,4 +1,4 @@
-import { createApiClient } from '$lib/api';
+import { createApiClient } from '#lib/api.js';
 import { fail, redirect } from '@sveltejs/kit';
 import type { Actions } from './$types';
 

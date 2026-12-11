@@ -1,28 +1,28 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
 	import { ArrowLeft, Save, Calendar, Image as ImageIcon, Loader2 } from 'lucide-svelte';
-	import { Button } from '$lib/components/ui/button';
-	import { Input } from '$lib/components/ui/input';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import { Input } from '#lib/components/ui/input/index.js';
 	import {
 		Card,
 		CardContent,
 		CardHeader,
 		CardTitle,
 		CardDescription
-	} from '$lib/components/ui/card';
-	import { Textarea } from '$lib/components/ui/textarea';
-	import { Separator } from '$lib/components/ui/separator';
-	import { Badge } from '$lib/components/ui/badge';
-	import TagSelector from '$lib/components/TagSelector.svelte';
-	import ImageUpload from '$lib/components/ImageUpload.svelte';
-	import SaveProgress from '$lib/components/SaveProgress.svelte';
-	import { uploadEditorImage } from '$lib/editor-image';
+	} from '#lib/components/ui/card/index.js';
+	import { Textarea } from '#lib/components/ui/textarea/index.js';
+	import { Separator } from '#lib/components/ui/separator/index.js';
+	import { Badge } from '#lib/components/ui/badge/index.js';
+	import TagSelector from '#lib/components/TagSelector.svelte';
+	import ImageUpload from '#lib/components/ImageUpload.svelte';
+	import SaveProgress from '#lib/components/SaveProgress.svelte';
+	import { uploadEditorImage } from '#lib/editor-image.js';
 	import {
 		articleProblem,
 		REQUEST_TOO_LARGE_MESSAGE,
 		SAVE_FAILED_MESSAGE
-	} from '$lib/upload-limits';
-	import type { SubmitFunction } from '@sveltejs/kit';
+	} from '#lib/upload-limits.js';
+	import type { SubmitFunction } from '$app/forms';
 
 	let { data, form } = $props();
 

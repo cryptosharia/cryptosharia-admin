@@ -1,5 +1,5 @@
-import { API_BASE_URL } from '$lib/api';
-import { env as privateEnv } from '$env/dynamic/private';
+import { API_BASE_URL } from '#lib/api.js';
+import { CS_API_KEY } from '$app/env/private';
 
 export type UploadedAsset = {
 	id: string;
@@ -27,7 +27,7 @@ export async function uploadAsset(
 ): Promise<UploadedAsset> {
 	if (!accessToken) throw new Error('Sesi admin tidak tersedia. Silakan login ulang.');
 
-	const apiKey = privateEnv.CS_API_KEY;
+	const apiKey = CS_API_KEY;
 	if (!apiKey) throw new Error('CS_API_KEY belum dikonfigurasi pada panel admin.');
 
 	const formData = new FormData();

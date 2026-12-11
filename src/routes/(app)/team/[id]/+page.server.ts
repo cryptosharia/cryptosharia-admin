@@ -1,12 +1,12 @@
 import { error, fail, redirect } from '@sveltejs/kit';
 import type { Actions, PageServerLoad } from './$types';
-import { API_BASE_URL } from '$lib/api';
-import { env as privateEnv } from '$env/dynamic/private';
-import { uploadAsset } from '$lib/server/assets';
+import { API_BASE_URL } from '#lib/api.js';
+import { CS_API_KEY } from '$app/env/private';
+import { uploadAsset } from '#lib/server/assets.js';
 
 export const load: PageServerLoad = async ({ params, fetch, locals }) => {
 	const apiUrl = API_BASE_URL;
-	const apiKey = privateEnv.CS_API_KEY;
+	const apiKey = CS_API_KEY;
 	try {
 		const res = await fetch(`${apiUrl}/team-members/${params.id}`, {
 			headers: {
@@ -32,7 +32,7 @@ export const actions = {
 	default: async ({ params, request, fetch, locals }) => {
 		const formData = await request.formData();
 		const apiUrl = API_BASE_URL;
-		const apiKey = privateEnv.CS_API_KEY;
+		const apiKey = CS_API_KEY;
 
 		const name = (formData.get('name') as string)?.trim();
 		const slug = (formData.get('slug') as string)?.trim() || undefined;

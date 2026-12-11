@@ -15,7 +15,7 @@
 		Filter
 	} from 'lucide-svelte';
 	import { untrack } from 'svelte';
-	import type { ScopeDto } from '$lib/academyDtos';
+	import type { ScopeDto } from '#lib/academyDtos.js';
 
 	let { data } = $props();
 
@@ -209,7 +209,7 @@
 	<div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
 		<div>
 			<div class="flex items-center gap-2 text-xs text-muted-foreground mb-1">
-				<a href={resolve('/academy/overview')} class="hover:underline">Academy</a>
+				<a href={resolve('academy/overview')} class="hover:underline">Academy</a>
 				<ChevronRight class="h-3 w-3" />
 				<span class="text-foreground">Scopes & Entitlements</span>
 			</div>

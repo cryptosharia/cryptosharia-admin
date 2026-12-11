@@ -1,8 +1,8 @@
 import { fail } from '@sveltejs/kit';
 import type { Actions, PageServerLoad } from './$types';
-import { toPublicUser } from '$lib/server/public-user';
-import { canManageWebsiteSettings } from '$lib/permissions';
-import { readAcademyVisibility } from '$lib/server/websiteSettings';
+import { toPublicUser } from '#lib/server/public-user.js';
+import { canManageWebsiteSettings } from '#lib/permissions.js';
+import { readAcademyVisibility } from '#lib/server/websiteSettings.js';
 
 export const load = (async ({ locals, fetch }) => {
 	const canManageWebsite = canManageWebsiteSettings(locals.user?.role);

@@ -17,8 +17,8 @@
 		CheckCircle,
 		Sparkles
 	} from 'lucide-svelte';
-	import { Card, CardContent, CardHeader, CardTitle } from '$lib/components/ui/card';
-	import { Button } from '$lib/components/ui/button';
+	import { Card, CardContent, CardHeader, CardTitle } from '#lib/components/ui/card/index.js';
+	import { Button } from '#lib/components/ui/button/index.js';
 	import { resolve } from '$app/paths';
 
 	let { data } = $props();
@@ -78,7 +78,7 @@
 				</div>
 			</div>
 			<a
-				href={resolve('/academy/editorial')}
+				href={resolve('academy/editorial')}
 				class="inline-flex items-center justify-center gap-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 px-4 py-2 text-xs font-semibold text-white shadow-sm transition-colors shrink-0"
 			>
 				Buka Antrean Review
@@ -95,7 +95,7 @@
 		<div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3">
 			{#if data.canAcademy}
 				<a
-					href={`${resolve('/academy/courses')}?create=true`}
+					href={`${resolve('academy/courses')}?create=true`}
 					class="flex items-center gap-2.5 p-3 rounded-lg border border-border bg-muted/30 hover:bg-orange-500/10 hover:border-orange-500/30 transition-all text-xs font-medium text-foreground group"
 				>
 					<div class="p-1.5 rounded bg-orange-500/10 text-orange-500 group-hover:scale-110 transition-transform">
@@ -105,7 +105,7 @@
 				</a>
 
 				<a
-					href={resolve('/academy/editorial')}
+					href={resolve('academy/editorial')}
 					class="flex items-center gap-2.5 p-3 rounded-lg border border-border bg-muted/30 hover:bg-amber-500/10 hover:border-amber-500/30 transition-all text-xs font-medium text-foreground group"
 				>
 					<div class="p-1.5 rounded bg-amber-500/10 text-amber-500 group-hover:scale-110 transition-transform">
@@ -115,7 +115,7 @@
 				</a>
 
 				<a
-					href={resolve('/academy/scopes')}
+					href={resolve('academy/scopes')}
 					class="flex items-center gap-2.5 p-3 rounded-lg border border-border bg-muted/30 hover:bg-blue-500/10 hover:border-blue-500/30 transition-all text-xs font-medium text-foreground group"
 				>
 					<div class="p-1.5 rounded bg-blue-500/10 text-blue-500 group-hover:scale-110 transition-transform">
@@ -125,7 +125,7 @@
 				</a>
 
 				<a
-					href={resolve('/academy/grants')}
+					href={resolve('academy/grants')}
 					class="flex items-center gap-2.5 p-3 rounded-lg border border-border bg-muted/30 hover:bg-emerald-500/10 hover:border-emerald-500/30 transition-all text-xs font-medium text-foreground group"
 				>
 					<div class="p-1.5 rounded bg-emerald-500/10 text-emerald-500 group-hover:scale-110 transition-transform">
@@ -136,7 +136,7 @@
 			{/if}
 
 			<a
-				href={resolve('/posts/new')}
+				href={resolve('posts/new')}
 				class="flex items-center gap-2.5 p-3 rounded-lg border border-border bg-muted/30 hover:bg-orange-500/10 hover:border-orange-500/30 transition-all text-xs font-medium text-foreground group"
 			>
 				<div class="p-1.5 rounded bg-orange-500/10 text-orange-500 group-hover:scale-110 transition-transform">
@@ -255,7 +255,7 @@
 					</CardTitle>
 					{#if data.canAcademy}
 						<a
-							href={resolve('/academy/editorial')}
+							href={resolve('academy/editorial')}
 							class="text-xs font-medium text-orange-500 hover:underline flex items-center gap-1"
 						>
 							Lihat Semua &rarr;

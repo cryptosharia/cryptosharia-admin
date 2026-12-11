@@ -22,7 +22,7 @@
 	} from 'lucide-svelte';
 	import { toast } from 'svelte-sonner';
 	import { untrack } from 'svelte';
-	import type { AdminContentDto, ScopeDto } from '$lib/academyDtos';
+	import type { AdminContentDto, ScopeDto } from '#lib/academyDtos.js';
 
 	let { data } = $props();
 
@@ -224,7 +224,7 @@
 			if (typeof window !== 'undefined') {
 				const cleanUrl = new URL(window.location.href);
 				cleanUrl.searchParams.delete('create');
-				replaceState(`${resolve('/academy/courses')}${cleanUrl.search}`, {});
+				replaceState(`${resolve('academy/courses')}${cleanUrl.search}`, {});
 			}
 		}
 	});
@@ -781,9 +781,9 @@
 	<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-border">
 		<div>
 			<div class="flex items-center gap-2 text-xs text-muted-foreground mb-1">
-				<a href={resolve('/dashboard')} class="hover:underline">Dashboard</a>
+				<a href={resolve('dashboard')} class="hover:underline">Dashboard</a>
 				<ChevronRight class="h-3 w-3" />
-				<a href={resolve('/academy/overview')} class="hover:underline">Academy</a>
+				<a href={resolve('academy/overview')} class="hover:underline">Academy</a>
 				<ChevronRight class="h-3 w-3" />
 				<span class="text-foreground font-medium">Curriculum Builder</span>
 			</div>

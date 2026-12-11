@@ -1,5 +1,5 @@
-import { env as publicEnv } from '$env/dynamic/public';
-import { env as privateEnv } from '$env/dynamic/private';
+import { PUBLIC_CS_API_URL } from '$app/env/public';
+import { CS_API_KEY } from '$app/env/private';
 import type {
 	ScopeDto,
 	AdminContentDto,
@@ -13,7 +13,7 @@ import type {
 	ContentTransitionPayload,
 	SetLessonMediaPayload,
 	CreateGrantPayload
-} from '$lib/academyDtos';
+} from '#lib/academyDtos.js';
 
 export interface ApiClientResponse<T> {
 	status: number;
@@ -25,7 +25,7 @@ export interface ApiClientResponse<T> {
 }
 
 export function getAcademyApiBaseUrl(): string {
-	return (publicEnv.PUBLIC_CS_API_URL || 'https://api.cryptosharia.id').replace(/\/$/, '');
+	return (PUBLIC_CS_API_URL || 'https://api.cryptosharia.id').replace(/\/$/, '');
 }
 
 /**
@@ -43,7 +43,7 @@ export async function academyApiFetch<T = unknown>(
 	} = {}
 ): Promise<ApiClientResponse<T>> {
 	const baseUrl = getAcademyApiBaseUrl();
-	const apiKey = privateEnv.CS_API_KEY;
+	const apiKey = CS_API_KEY;
 
 	if (!apiKey) {
 		return {

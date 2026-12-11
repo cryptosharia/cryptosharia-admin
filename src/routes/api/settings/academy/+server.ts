@@ -1,8 +1,8 @@
 import { json } from '@sveltejs/kit';
 import { z } from 'zod';
 import type { RequestHandler } from './$types';
-import { canManageWebsiteSettings } from '$lib/permissions';
-import { saveAcademyVisibility } from '$lib/server/websiteSettings';
+import { canManageWebsiteSettings } from '#lib/permissions.js';
+import { saveAcademyVisibility } from '#lib/server/websiteSettings.js';
 
 const updateSchema = z
 	.object({

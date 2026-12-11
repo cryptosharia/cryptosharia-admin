@@ -1,13 +1,13 @@
 <script lang="ts">
 	import { ArrowLeft, Save, Plus, Trash2, Sparkles, Loader2 } from 'lucide-svelte';
-	import { Button } from '$lib/components/ui/button';
-	import { Input } from '$lib/components/ui/input';
-	import { Textarea } from '$lib/components/ui/textarea';
-	import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '$lib/components/ui/card';
-	import ImageUpload from '$lib/components/ImageUpload.svelte';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import { Input } from '#lib/components/ui/input/index.js';
+	import { Textarea } from '#lib/components/ui/textarea/index.js';
+	import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '#lib/components/ui/card/index.js';
+	import ImageUpload from '#lib/components/ImageUpload.svelte';
 	import { enhance } from '$app/forms';
 	import { toast } from 'svelte-sonner';
-	import { resolveTeamImageUrl } from '$lib/team-image';
+	import { resolveTeamImageUrl } from '#lib/team-image.js';
 
 	let { data, form } = $props();
 

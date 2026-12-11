@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Badge } from '$lib/components/ui/badge';
+	import { Badge } from '#lib/components/ui/badge/index.js';
 	import { X, ChevronDown, Check, Search } from 'lucide-svelte';
 
 	let { tags, selectedTags = $bindable([]), id = undefined, class: className = '' } = $props();

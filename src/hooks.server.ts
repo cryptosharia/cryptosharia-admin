@@ -1,10 +1,11 @@
-import { env } from '$env/dynamic/public';
-import { env as privateEnv } from '$env/dynamic/private';
-import { REQUEST_TOO_LARGE_MESSAGE } from '$lib/upload-limits';
-import { redirect, type Handle, type HandleFetch } from '@sveltejs/kit';
-import { createApiClient } from '$lib/api';
-import { ADMIN_ROLES, getRolePermissions } from '$lib/permissions';
-import { acquireUploadSlot, GATED_BODY_BYTES, UPLOAD_BUSY_MESSAGE } from '$lib/server/uploadGate';
+import { PUBLIC_CS_API_URL } from '$app/env/public';
+import { BODY_SIZE_LIMIT } from '$app/env/private';
+import { REQUEST_TOO_LARGE_MESSAGE } from '#lib/upload-limits.js';
+import { redirect } from '@sveltejs/kit';
+import type { Handle, HandleFetch } from '@sveltejs/kit/hooks';
+import { createApiClient } from '#lib/api.js';
+import { ADMIN_ROLES, getRolePermissions } from '#lib/permissions.js';
+import { acquireUploadSlot, GATED_BODY_BYTES, UPLOAD_BUSY_MESSAGE } from '#lib/server/uploadGate.js';
 
 function isTokenExpiring(token: string) {
 	try {
@@ -18,7 +19,7 @@ function isTokenExpiring(token: string) {
 }
 
 export const handleFetch: HandleFetch = async ({ event, request, fetch }) => {
-	const apiUrl = env.PUBLIC_CS_API_URL;
+	const apiUrl = PUBLIC_CS_API_URL;
 	if (apiUrl && request.url.startsWith(apiUrl)) {
 		const headers = new Headers(request.headers);
 		try {
@@ -219,7 +220,7 @@ export const handle: Handle = async ({ event, resolve }) => {
 	// Reject declared oversized bodies before formData() can cancel the adapter's
 	// already-errored stream and reset the socket. Match adapter-node's byte units
 	// and default; the adapter remains the streaming limit for chunked bodies.
-	const configuredLimit = privateEnv.BODY_SIZE_LIMIT ?? '512K';
+	const configuredLimit = BODY_SIZE_LIMIT ?? '512K';
 	const units = configuredLimit.match(/^([0-9]+(?:\.[0-9]+)?)([KMG]?)$/i);
 	const bodyLimit = units
 		? Number(units[1]) * 1024 ** ('KMG'.indexOf(units[2].toUpperCase()) + 1)

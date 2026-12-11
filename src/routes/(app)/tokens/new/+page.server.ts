@@ -1,7 +1,7 @@
-import { createApiClient } from '$lib/api';
-import { uploadAsset } from '$lib/server/assets';
-import { loadAllTags } from '$lib/server/tags';
-import { canManageCryptoassets } from '$lib/permissions';
+import { createApiClient } from '#lib/api.js';
+import { uploadAsset } from '#lib/server/assets.js';
+import { loadAllTags } from '#lib/server/tags.js';
+import { canManageCryptoassets } from '#lib/permissions.js';
 import { error, fail, isRedirect, redirect } from '@sveltejs/kit';
 import type { Actions, PageServerLoad } from './$types';
 
