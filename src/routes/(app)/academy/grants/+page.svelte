@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { addCalendarMonths } from '#lib/grantDuration.js';
 	import { resolve } from '$app/paths';
 	import {
 		KeyRound,
@@ -64,7 +65,7 @@
 	let grantAccessMode = $state<'all' | 'custom'>('all');
 	let selectedScopeIds = $state<string[]>([]);
 	let selectedScopeId = $state('');
-	let durationPreset = $state<'30' | '90' | '365' | 'lifetime' | 'custom'>('90');
+	let durationPreset = $state<'30' | '90' | '6m' | '365' | 'lifetime' | 'custom'>('90');
 	let customExpiresAt = $state('');
 	let isSubmittingCreate = $state(false);
 	let createError = $state<string | null>(null);
@@ -187,6 +188,8 @@
 		} else if (durationPreset === '90') {
 			now.setDate(now.getDate() + 90);
 			return now.toISOString();
+		} else if (durationPreset === '6m') {
+			return addCalendarMonths(now, 6).toISOString();
 		} else if (durationPreset === '365') {
 			now.setDate(now.getDate() + 365);
 			return now.toISOString();
@@ -856,10 +859,11 @@
 					<span class="block text-xs font-medium text-foreground mb-1">
 						Masa Berlaku Akses <span class="text-orange-500">*</span>
 					</span>
-					<div class="grid grid-cols-4 gap-2 mb-2">
+					<div class="grid grid-cols-3 sm:grid-cols-5 gap-2 mb-2">
 						{#each [
 							{ id: '30', label: '30 Hari' },
 							{ id: '90', label: '90 Hari' },
+							{ id: '6m', label: '6 Bulan' },
 							{ id: '365', label: '1 Tahun' },
 							{ id: 'lifetime', label: 'Permanen' }
 						] as preset}

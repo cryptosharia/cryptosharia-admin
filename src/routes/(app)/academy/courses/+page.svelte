@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { formatLessonMaterial, splitLessonMaterial } from '#lib/lessonMaterials.js';
 	import { resolve } from '$app/paths';
 	import { beforeNavigate, replaceState } from '$app/navigation';
 	import {
@@ -61,6 +62,22 @@
 	let readingRefs = $state<string[]>([]);
 	let attachmentRefs = $state<string[]>([]);
 	let newReadingRef = $state('');
+	let newMaterialTitle = $state('');
+	let newMaterialLink = $state('');
+	let materialError = $state('');
+
+	function addMaterial() {
+		const ref = formatLessonMaterial(newMaterialTitle, newMaterialLink);
+		if (!ref) {
+			materialError = 'Isi judul dan tautan lengkap yang diawali https://.';
+			return;
+		}
+		attachmentRefs = [...attachmentRefs, ref];
+		newMaterialTitle = '';
+		newMaterialLink = '';
+		materialError = '';
+		isDirty = true;
+	}
 
 	// Dirty tracking & Loading states
 	let isDirty = $state(false);
@@ -166,6 +183,9 @@
 		extractedVideoId = '';
 		readingRefs = [];
 		attachmentRefs = [];
+		newMaterialTitle = '';
+		newMaterialLink = '';
+		materialError = '';
 
 		if (item.kind === 'lesson') {
 			fetch(`/api/academy/admin/content/${encodeURIComponent(item.id)}/media`)
@@ -1279,7 +1299,7 @@
 
 								<!-- Description / Summary -->
 								<div class="space-y-1">
-									<label for="form-desc" class="font-semibold text-foreground">Deskripsi {editorKind}</label>
+									<label for="form-desc" class="font-semibold text-foreground">{selectedItem.kind === 'lesson' ? 'Ringkasan Materi' : `Deskripsi ${editorKind}`}</label>
 									<textarea
 										id="form-desc"
 										rows="4"
@@ -1288,6 +1308,11 @@
 										placeholder="Uraikan ringkasan materi, poin bahasan, dan tujuan pembelajaran..."
 										class="w-full rounded-lg border border-border bg-background p-3 text-xs text-foreground focus:border-orange-500 focus:outline-none focus:ring-1 focus:ring-orange-500"
 									></textarea>
+									{#if selectedItem.kind === 'lesson'}
+										<p class="text-[11px] text-muted-foreground">
+											Tampil di bawah video dan bisa dibaca siapa saja, termasuk yang belum premium.
+										</p>
+									{/if}
 								</div>
 
 								<!-- Scope & Duration Grid -->
@@ -1413,6 +1438,61 @@
 											<Play class="h-10 w-10 mx-auto text-muted-foreground/40" />
 											<p class="text-xs">Masukkan tautan YouTube di atas untuk melihat preview materi video.</p>
 										</div>
+									{/if}
+								</div>
+
+								<!-- Lesson files, shown to entitled members under the video -->
+								<div class="space-y-2 pt-2">
+									<span class="block font-semibold text-foreground">Materi PDF / PPT (Opsional)</span>
+									<p class="text-[11px] text-muted-foreground">
+										Tempel tautan berbagi, misalnya Google Drive atau Canva (mode lihat). Tautan hanya tampil
+										untuk member yang punya akses, tetapi izin filenya mengikuti pengaturan di layanan tersebut.
+									</p>
+									{#each attachmentRefs as ref, idx}
+										{@const material = splitLessonMaterial(ref)}
+										<div class="flex items-center gap-2 rounded border border-border bg-background px-2.5 py-1">
+											<div class="min-w-0 flex-1">
+												<p class="truncate font-medium text-foreground">{material.title}</p>
+												<p class="truncate text-[11px] text-muted-foreground">{material.link}</p>
+											</div>
+											<button
+												type="button"
+												aria-label="Hapus {material.title}"
+												onclick={() => {
+													attachmentRefs = attachmentRefs.filter((_, i) => i !== idx);
+													isDirty = true;
+												}}
+												class="p-1 text-red-500 hover:bg-red-500/10 rounded"
+											>
+												<X class="h-3.5 w-3.5" />
+											</button>
+										</div>
+									{/each}
+									<div class="flex flex-col gap-2 sm:flex-row sm:items-center">
+										<input
+											type="text"
+											aria-label="Judul materi"
+											bind:value={newMaterialTitle}
+											placeholder="Judul, mis. Slide Bab 1 (PDF)"
+											class="w-full rounded border border-border bg-background px-2.5 py-1 text-xs"
+										/>
+										<input
+											type="url"
+											aria-label="Tautan materi"
+											bind:value={newMaterialLink}
+											placeholder="https://drive.google.com/..."
+											class="w-full rounded border border-border bg-background px-2.5 py-1 text-xs"
+										/>
+										<button
+											type="button"
+											onclick={addMaterial}
+											class="px-2.5 py-1 rounded bg-muted hover:bg-muted/80 text-foreground text-xs font-semibold whitespace-nowrap"
+										>
+											+ Tambah
+										</button>
+									</div>
+									{#if materialError}
+										<p role="alert" class="text-[11px] text-red-500">{materialError}</p>
 									{/if}
 								</div>
 
