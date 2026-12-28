@@ -13,7 +13,8 @@ export const load: PageServerLoad = async ({ locals, url, parent }) => {
 	const createAction = url.searchParams.get('create') === 'true';
 
 	const [contentRes, scopesRes] = await Promise.all([
-		getAdminContent({ subjectId, status, kind }, accessToken),
+		// Always the whole tree: the page filters it, and needs the parents of every match.
+		getAdminContent({}, accessToken),
 		getAdminScopes(accessToken)
 	]);
 

@@ -20,7 +20,8 @@ const contents = [
 	{ ...base, id: 'fundamental', kind: 'subject', parentId: 'root', title: 'Fundamental' },
 	{ ...base, id: 'fundamental-l1', kind: 'level', parentId: 'fundamental', title: 'Level 1' },
 	{ ...base, id: 'fundamental-l1-c1', kind: 'chapter', parentId: 'fundamental-l1', title: 'Bab 1' },
-	{ ...base, id: 'lesson-uji', kind: 'lesson', parentId: 'fundamental-l1-c1', title: 'Pelajaran Uji' }
+	{ ...base, id: 'lesson-uji', kind: 'lesson', parentId: 'fundamental-l1-c1', title: 'Pelajaran Uji' },
+	{ ...base, id: 'lesson-draf', kind: 'lesson', parentId: 'fundamental-l1-c1', title: 'Pelajaran Draf', status: 'draft' }
 ];
 let media = { videoId: 'synthetic01', version: 1, readingRefs: [], slideRefs: [], subtitleRefs: [], attachmentRefs: [] };
 const grants = [];
@@ -53,7 +54,10 @@ const api = createHttpServer(async (req, res) => {
 		if (req.method === 'PUT') media = { ...media, ...body };
 		return reply(200, media);
 	}
-	if (url.pathname.endsWith('/content')) return reply(200, contents);
+	if (url.pathname.endsWith('/content')) {
+		const filters = ['status', 'kind', 'subjectId'].filter((key) => url.searchParams.has(key));
+		return reply(200, contents.filter((c) => filters.every((key) => c[key] === url.searchParams.get(key))));
+	}
 	const item = contents.find((c) => url.pathname.endsWith(`/content/${c.id}`));
 	if (item) return reply(200, req.method === 'PUT' ? Object.assign(item, body) : item);
 	return reply(404, { message: `unmocked ${req.method} ${url.pathname}` });
@@ -134,6 +138,13 @@ try {
 	await page.getByRole('button', { name: 'Media Video YouTube' }).click();
 	await page.getByRole('button', { name: 'Hapus Slide Bab 1' }).waitFor();
 	console.log('PASS lesson summary and PDF/PPT link saved and reloaded');
+
+	await open('/academy/courses?status=draft');
+	await page.getByRole('button', { name: 'Perluas Level: Level 1' }).click();
+	await page.getByRole('button', { name: 'Perluas Chapter: Bab 1' }).click();
+	await page.getByText('Pelajaran Draf').first().waitFor();
+	assert.equal(await page.getByText('Pelajaran Uji').count(), 0);
+	console.log('PASS draft filter in the URL keeps the tree above matching lessons');
 	assert.deepEqual(errors, []);
 } finally {
 	await browser?.close();
